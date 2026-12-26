@@ -18,20 +18,22 @@ import { tulisMalam } from "@/lib/waktu";
 const LEBAR_PER_MALAM = 40;
 const BATANG = {
   stackId: "malam",
-  maxBarSize: 44,
+  maxBarSize: 52,
   animationDuration: 900,
   strokeWidth: 2,
-  radius: [6, 6, 0, 0] as [number, number, number, number],
+  radius: [12, 12, 0, 0] as [number, number, number, number],
 };
 
 function tandaMalam(malam: RingkasanMalam[]) {
   return function Tanda({ x, y, index }: XAxisTickContentProps) {
     const { menitTerbuang, malam: tanggal } = malam[index];
     const [kiri, atas] = [Number(x), Number(y)];
+    // Nama bulan cukup ditulis di awal dan saat bulannya berganti.
+    const tandaBulan = index === 0 || tanggal.endsWith("-01");
     return (
       <g fill="var(--color-biji)" fontSize={14} textAnchor="middle">
-        <text x={kiri} y={atas + 12} fontSize={12}>
-          {tulisMalam(tanggal)}
+        <text x={kiri} y={atas + 14}>
+          {tandaBulan ? tulisMalam(tanggal) : Number(tanggal.slice(-2))}
         </text>
         {menitTerbuang === 0 && (
           <text x={kiri} y={atas - 14}>
@@ -82,7 +84,7 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
   return (
     <div className="overflow-x-auto">
       <div style={{ minWidth: malam.length * LEBAR_PER_MALAM }}>
-        <ResponsiveContainer width="100%" height={340}>
+        <ResponsiveContainer width="100%" height={380}>
           <BarChart
             data={malam}
             margin={{ top: 24, right: 4, bottom: 0, left: 0 }}

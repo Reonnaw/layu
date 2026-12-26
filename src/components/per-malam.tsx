@@ -5,6 +5,8 @@ import { saatTerlihat } from "@/lib/use-muncul";
 import { tulisMalam } from "@/lib/waktu";
 import { TandaContoh } from "./tanda-contoh";
 
+const TANDA_FASE = "size-4 shrink-0 rounded-[5px] border-2 border-biji";
+
 const GrafikMalam = dynamic(() => import("./grafik-malam"), { ssr: false });
 
 function TabelMalam({ malam }: { malam: RingkasanMalam[] }) {
@@ -60,7 +62,7 @@ function Grafik({ malam }: { malam: RingkasanMalam[] }) {
   useEffect(() => saatTerlihat(wadah.current!, () => setTerlihat(true)), []);
 
   return (
-    <div ref={wadah} className="min-h-[340px]">
+    <div ref={wadah} className="min-h-[380px]">
       {terlihat && <GrafikMalam malam={malam} />}
     </div>
   );
@@ -74,11 +76,11 @@ function PilihKamar({
     <div
       role="group"
       aria-label="Pilih kamar"
-      className="relative grid grid-cols-3 rounded-kontrol border-2 border-biji"
+      className="relative grid w-fit grid-cols-3 rounded-kontrol border-2 border-biji"
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 left-0 w-1/3 rounded-[7px] bg-biji transition-transform duration-400 ease-lembut"
+        className="absolute inset-y-0 left-0 w-1/3 rounded-[11px] bg-biji transition-transform duration-400 ease-lembut"
         style={{
           transform: `translateX(${DAFTAR_KAMAR.indexOf(kamar) * 100}%)`,
         }}
@@ -89,7 +91,7 @@ function PilihKamar({
           type="button"
           aria-pressed={satu === kamar}
           onClick={() => gantiKamar(satu)}
-          className="relative min-h-11 rounded-[7px] px-4 font-semibold transition-colors duration-200 hover:text-karamel aria-pressed:text-butter"
+          className="relative min-h-11 rounded-[11px] px-4 font-semibold transition-colors duration-200 hover:text-karamel aria-pressed:text-butter"
         >
           Kamar {satu}
         </button>
@@ -127,36 +129,33 @@ type Props = {
 
 export function PerMalam({ kamar, gantiKamar, riwayat, contoh }: Props) {
   return (
-    <section aria-labelledby="judul-per-malam">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="judul-per-malam" className="text-xl font-semibold">
-            Per malam
-          </h2>
-          {contoh && <TandaContoh />}
-        </div>
+    <section
+      aria-labelledby="judul-per-malam"
+      className="grid gap-x-12 gap-y-8 lg:grid-cols-[4fr_8fr]"
+    >
+      <div>
+        <h2 id="judul-per-malam" className="text-xl font-semibold">
+          Per malam
+        </h2>
+        {contoh && <TandaContoh />}
+        <p className="mt-6 mb-7 max-w-[14ch] font-judul text-3xl leading-[1.12] font-medium sm:text-4xl">
+          Menit lampu menyala saat kamar kosong
+        </p>
         <PilihKamar kamar={kamar} gantiKamar={gantiKamar} />
+        <ul className="mt-7 space-y-2">
+          <li className="flex items-center gap-2.5">
+            <span aria-hidden className={`${TANDA_FASE} bg-cokelat`} />
+            Fase diam, bunga sengaja tidak bergerak.
+          </li>
+          <li className="flex items-center gap-2.5">
+            <span aria-hidden className={`${TANDA_FASE} bg-kelopak`} />
+            Fase aktif, bunga menunduk.
+          </li>
+        </ul>
       </div>
-      <p className="mt-6 max-w-[22ch] font-judul text-3xl leading-[1.1] text-balance sm:text-4xl">
-        Menit lampu menyala saat kamar kosong
-      </p>
-      <ul className="mt-4 mb-6 flex flex-wrap gap-x-6 gap-y-1">
-        <li className="flex items-center gap-2">
-          <span
-            aria-hidden
-            className="size-4 border-2 border-biji bg-cokelat"
-          />
-          Fase diam, bunga sengaja tidak bergerak.
-        </li>
-        <li className="flex items-center gap-2">
-          <span
-            aria-hidden
-            className="size-4 border-2 border-biji bg-kelopak"
-          />
-          Fase aktif, bunga menunduk.
-        </li>
-      </ul>
-      <Isi riwayat={riwayat} />
+      <div className="min-w-0 rounded-3xl bg-butter px-4 py-6 sm:p-8">
+        <Isi riwayat={riwayat} />
+      </div>
     </section>
   );
 }
