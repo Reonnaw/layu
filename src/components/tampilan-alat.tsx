@@ -29,9 +29,10 @@ export function TampilanAlat({ kepala, sesiHabis }: Props) {
         rincian={rincian}
         sudut={status?.bacaan?.sudut ?? 0}
         lampu={status?.bacaan?.lampu ?? false}
+        detikKosong={status?.bacaan?.detik_kosong ?? 0}
       />
       {status && <MalamIni malam={status.malamIni} />}
-      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-16 sm:px-8 sm:py-24 lg:space-y-28">
         <PerMalam kamar={kamar} gantiKamar={setKamar} riwayat={riwayat} />
         <section aria-labelledby="judul-unduh">
           <h2 id="judul-unduh" className="text-xl font-semibold">

@@ -4,7 +4,7 @@ const MENIT = 60;
 export const KOSONG_SETELAH = 10 * MENIT;
 export const LAMA_TAHAN = 5 * MENIT;
 export const LAMA_TEGAK = 2 * MENIT;
-const TINGKAT = [
+export const TINGKAT = [
   { kosong: 30 * MENIT, sudut: 100 },
   { kosong: 20 * MENIT, sudut: 60 },
   { kosong: KOSONG_SETELAH, sudut: 30 },

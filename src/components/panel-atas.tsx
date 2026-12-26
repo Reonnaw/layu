@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useGerakMinimal } from "@/lib/use-gerak-minimal";
 import { Bunga } from "./bunga/bunga";
 import { KalimatStatus } from "./kalimat-status";
+import { SkalaKosong } from "./skala-kosong";
 
 type Props = {
   kepala: ReactNode;
@@ -10,6 +11,7 @@ type Props = {
   sudut: number;
   sudutAkhir?: number;
   lampu: boolean;
+  detikKosong: number;
   children?: ReactNode;
 };
 
@@ -20,6 +22,7 @@ export function PanelAtas({
   sudut,
   sudutAkhir = sudut,
   lampu,
+  detikKosong,
   children,
 }: Props) {
   const gerakMinimal = useGerakMinimal();
@@ -42,18 +45,23 @@ export function PanelAtas({
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:absolute lg:inset-x-0 lg:top-0">
         {kepala}
       </div>
-      <div className="mx-auto max-w-7xl px-5 pb-8 sm:px-8 lg:flex lg:min-h-(--tinggi) lg:items-center lg:pt-16 lg:pb-[calc(var(--tinggi)*0.14)]">
-        <div className="relative z-10 max-lg:mt-(--tinggi) lg:max-w-[56%]">
+      <div className="mx-auto max-w-7xl px-5 pb-7 sm:px-8 lg:flex lg:min-h-(--tinggi) lg:items-center lg:pt-16 lg:pb-[calc(var(--tinggi)*0.22)]">
+        <div className="relative z-10 max-lg:mt-[calc(var(--tinggi)-0.5rem)] lg:max-w-[46%]">
           <KalimatStatus teks={utama} />
-          <ul className="mt-4 min-h-[2lh] text-lg leading-snug font-medium lg:mt-6 lg:min-h-[3lh] lg:text-xl">
+          <ul className="mt-3 min-h-[2lh] text-lg leading-snug font-medium lg:mt-6 lg:min-h-[3lh] lg:text-xl">
             {rincian.map((baris) => (
               <li key={baris}>{baris}</li>
             ))}
           </ul>
           {children}
+          <SkalaKosong detikKosong={detikKosong} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-(--atas) h-(--tinggi) lg:left-auto lg:w-3/5">
+      <div
+        aria-hidden
+        className="absolute top-0 left-(--lampu-x) h-(--atas) w-0.5 -translate-x-1/2 bg-karamel"
+      />
+      <div className="absolute top-(--atas) right-0 left-[4%] h-(--tinggi) lg:left-[10%]">
         <Bunga
           sudut={gerakMinimal ? sudutAkhir : sudut}
           lampu={lampu}

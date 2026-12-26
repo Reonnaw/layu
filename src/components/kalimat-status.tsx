@@ -3,7 +3,7 @@ export function KalimatStatus({ teks }: { teks: string }) {
   // hanya menggerakkan angkanya.
   const kunci = teks.replace(/\d+/g, "");
   return (
-    <p className="flex min-h-[3lh] max-w-[9em] items-end font-judul text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-[clamp(3.4rem,4.8vw,5rem)]">
+    <p className="flex min-h-[3lh] max-w-[8.2em] items-end font-judul text-[2.6rem] leading-[1.04] font-medium tracking-[-0.01em] sm:text-6xl lg:text-[clamp(2.9rem,4.4vw,4.4rem)]">
       <span className="sr-only">{teks}</span>
       <span key={kunci} aria-hidden className="text-balance">
         {teks.split(" ").map((kata, i) => (

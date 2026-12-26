@@ -30,8 +30,9 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
         sudut={gerak.sudut}
         sudutAkhir={gerak.laju > 0 ? 0 : gerak.sudut}
         lampu={lampu}
+        detikKosong={detikKosong}
       >
-        <div className="mt-6 flex flex-wrap gap-1.5 sm:gap-3">
+        <div className="mt-4 flex flex-wrap gap-1.5 sm:gap-3 lg:mt-7">
           <button
             type="button"
             className={tombolPanelUtama}
@@ -56,7 +57,7 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
         </div>
       </PanelAtas>
       <MalamIni malam={MALAM_CONTOH} contoh />
-      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-16 sm:px-8 sm:py-24 lg:space-y-28">
         <PerMalam
           kamar={kamar}
           gantiKamar={setKamar}
