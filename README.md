@@ -2,7 +2,12 @@
 
 LAYU adalah bunga matahari robotik di atas meja yang menunduk saat lampu menyala di kamar
 kosong. Alatnya memakai ESP32, sensor cahaya, sensor gerak PIR, dan satu servo. Web ini
-menerima data dari alat dan menyimpannya untuk pengujian.
+menampilkan bunga 3D yang mengikuti alat, serta menerima dan menyimpan data pengujian.
+
+Tanpa masuk, halaman berjalan dalam mode demo: satu detik mewakili satu menit, semua
+dihitung di browser, dan grafiknya memakai data contoh. Aturan geraknya ada di
+`src/lib/aturan.ts` dan angkanya harus sama dengan kode ESP32. Ukuran pot, tiang, dan
+tangkai ada di `src/components/bunga/ukuran.ts`.
 
 ## Menjalankan
 
