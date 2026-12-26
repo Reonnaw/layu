@@ -20,7 +20,11 @@ export function saatTerlihat(elemen: Element, aksi: () => void) {
 }
 
 // Bingkai harus konstanta di luar komponen, karena dipakai sebagai dependensi effect.
-export function useMuncul<T extends Element>(bingkai: Keyframe[], lama = 800) {
+export function useMuncul<T extends Element>(
+  bingkai: Keyframe[],
+  lama = 800,
+  jeda = 0,
+) {
   const ref = useRef<T>(null);
 
   useEffect(() => {
@@ -30,6 +34,7 @@ export function useMuncul<T extends Element>(bingkai: Keyframe[], lama = 800) {
     // tetap terlihat.
     const gerak = elemen.animate(bingkai, {
       duration: lama,
+      delay: jeda,
       easing: "cubic-bezier(0.16, 1, 0.3, 1)",
       fill: "backwards",
     });
@@ -39,7 +44,7 @@ export function useMuncul<T extends Element>(bingkai: Keyframe[], lama = 800) {
       berhenti();
       gerak.cancel();
     };
-  }, [bingkai, lama]);
+  }, [bingkai, lama, jeda]);
 
   return ref;
 }
