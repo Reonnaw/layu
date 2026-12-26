@@ -21,6 +21,21 @@
 
   --ease-lembut: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-cahaya: cubic-bezier(0.55, 0, 0.15, 1);
+
+  --animate-kata: kata 0.7s var(--ease-lembut) both;
+  --animate-angka: angka 0.25s var(--ease-lembut) both;
+
+  @keyframes kata {
+    from {
+      transform: translateY(105%) rotate(4deg);
+    }
+  }
+  @keyframes angka {
+    from {
+      transform: translateY(-0.18em);
+      opacity: 0.35;
+    }
+  }
 }
 
 @theme inline {
@@ -83,4 +98,44 @@
 @utility pola-tanpa_data {
   background: radial-gradient(var(--color-kering) 1px, transparent 1.4px) 0 0 /
     6px 6px;
+}
+
+/* Lingkaran cahaya berpusat di lampu 3D. Letaknya mengikuti tinggi adegan karena
+   kamera memakai sudut pandang vertikal yang tetap. */
+@utility kamar {
+  --tinggi: 46svh;
+  --atas: 4rem;
+  --lampu-x: calc(50% - 0.233 * var(--tinggi));
+  --lampu-y: calc(var(--atas) + 0.18 * var(--tinggi));
+  --tepi-meja: calc(var(--atas) + 0.8 * var(--tinggi));
+
+  @variant lg {
+    --tinggi: max(40rem, 92svh);
+    --atas: 0rem;
+    --lampu-x: calc(70% - 0.233 * var(--tinggi));
+  }
+}
+
+@utility cahaya {
+  clip-path: circle(160vmax at var(--lampu-x) var(--lampu-y));
+  transition:
+    clip-path 1s var(--ease-cahaya),
+    background-color 0.8s linear;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--lampu-x) var(--lampu-y),
+      rgb(255 252 232 / 0.95),
+      rgb(255 248 220 / 0.45) 14rem,
+      transparent 42rem
+    );
+  }
+
+  [data-lampu="false"] > & {
+    clip-path: circle(0 at var(--lampu-x) var(--lampu-y));
+    transition-duration: 0.65s, 0.8s;
+  }
 }

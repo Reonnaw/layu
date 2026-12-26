@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useGerakMinimal } from "@/lib/use-gerak-minimal";
 import { Bunga } from "./bunga/bunga";
+import { KalimatStatus } from "./kalimat-status";
 
 type Props = {
   kepala: ReactNode;
@@ -23,29 +24,41 @@ export function PanelAtas({
 }: Props) {
   const gerakMinimal = useGerakMinimal();
   return (
-    <div className="bg-dinding-malam text-butter">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <div
+      data-lampu={lampu}
+      style={{ "--layu": `${sudutAkhir}%` } as CSSProperties}
+      className="group/kamar relative isolate overflow-hidden kamar transition-colors delay-200 duration-200 data-[lampu=false]:text-butter lg:min-h-(--tinggi)"
+    >
+      <div aria-hidden className="absolute inset-0 -z-10 bg-dinding-malam">
+        <div className="absolute inset-x-0 top-(--tepi-meja) bottom-0 bg-meja-malam" />
+      </div>
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 cahaya bg-[color-mix(in_oklab,var(--color-dinding-layu)_var(--layu),var(--color-dinding))]"
+      >
+        <div className="absolute inset-x-0 top-(--tepi-meja) bottom-0 bg-meja" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:absolute lg:inset-x-0 lg:top-0">
         {kepala}
-        <main className="grid pb-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:pb-0">
-          <div className="lg:py-16">
-            <p className="flex min-h-[3lh] max-w-[13ch] items-end font-judul text-[2.5rem] leading-[1.04] font-semibold text-balance text-kelopak sm:text-6xl lg:text-7xl">
-              {utama}
-            </p>
-            <ul className="mt-4 min-h-[2lh] text-lg leading-snug lg:mt-6 lg:min-h-[3lh]">
-              {rincian.map((baris) => (
-                <li key={baris}>{baris}</li>
-              ))}
-            </ul>
-            {children}
-          </div>
-          <div className="-mx-5 h-[42svh] min-h-72 max-lg:order-first sm:mx-0 lg:h-[min(80svh,42rem)]">
-            <Bunga
-              sudut={gerakMinimal ? sudutAkhir : sudut}
-              lampu={lampu}
-              gerakMinimal={gerakMinimal}
-            />
-          </div>
-        </main>
+      </div>
+      <div className="mx-auto max-w-7xl px-5 pb-8 sm:px-8 lg:flex lg:min-h-(--tinggi) lg:items-center lg:pt-16 lg:pb-[calc(var(--tinggi)*0.14)]">
+        <div className="relative z-10 max-lg:mt-(--tinggi) lg:max-w-[56%]">
+          <KalimatStatus teks={utama} />
+          <ul className="mt-4 min-h-[2lh] text-lg leading-snug font-medium lg:mt-6 lg:min-h-[3lh] lg:text-xl">
+            {rincian.map((baris) => (
+              <li key={baris}>{baris}</li>
+            ))}
+          </ul>
+          {children}
+        </div>
+      </div>
+      <div className="absolute inset-x-0 top-(--atas) h-(--tinggi) lg:left-auto lg:w-3/5">
+        <Bunga
+          sudut={gerakMinimal ? sudutAkhir : sudut}
+          lampu={lampu}
+          gerakMinimal={gerakMinimal}
+        />
       </div>
     </div>
   );

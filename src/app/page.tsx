@@ -1,5 +1,9 @@
 import { Layar } from "@/components/layar";
 
 export default function Halaman() {
-  return <Layar />;
+  return (
+    <main>
+      <Layar />
+    </main>
+  );
 }
