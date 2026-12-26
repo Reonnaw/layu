@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { Caprasimo, Figtree } from "next/font/google";
+import { Figtree, Fredoka } from "next/font/google";
 import "./globals.css";
 
-const caprasimo = Caprasimo({
-  weight: "400",
-  variable: "--font-caprasimo",
-  subsets: ["latin"],
-});
+const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -17,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${caprasimo.variable} ${figtree.variable}`}>
+    <html lang="id" className={`${fredoka.variable} ${figtree.variable}`}>
       <body>{children}</body>
     </html>
   );

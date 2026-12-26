@@ -1,23 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-kelopak: #f5b418;
-  --color-kelopak-terang: #ffc83d;
-  --color-pangkal: #d57407;
-  --color-karamel: #95470a;
-  --color-cokelat: #7a4522;
-  --color-biji: #2a1408;
-  --color-kering: #8a6a45;
+  --color-kelopak: #fbbf2d;
+  --color-pangkal: #e5821f;
+  --color-karamel: #8a4b12;
+  --color-cokelat: #a9652f;
+  --color-biji: #3b1f10;
 
-  --color-butter: #fff8dc;
-  --color-butter-tua: #ffeeb3;
-  --color-dinding: #ffe48f;
-  --color-dinding-layu: #dcbf8c;
-  --color-meja: #f0b75c;
-  --color-dinding-malam: #3a241a;
-  --color-meja-malam: #28170f;
+  --color-krem: #fffdf5;
+  --color-butter: #fff6d6;
+  --color-dinding: #fff0bd;
+  --color-dinding-layu: #ead9b8;
+  --color-meja: #f7d79c;
+  --color-dinding-malam: #4a3327;
+  --color-meja-malam: #38251b;
 
-  --radius-kontrol: 10px;
+  --radius-kontrol: 14px;
 
   --ease-lembut: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-cahaya: cubic-bezier(0.55, 0, 0.15, 1);
@@ -39,17 +37,17 @@
 }
 
 @theme inline {
-  --font-judul: var(--font-caprasimo);
+  --font-judul: var(--font-fredoka);
   --font-sans: var(--font-figtree);
 }
 
 @layer base {
   html {
-    scrollbar-color: var(--color-pangkal) var(--color-butter-tua);
+    scrollbar-color: var(--color-pangkal) var(--color-butter);
   }
 
   body {
-    @apply bg-butter font-sans text-biji tabular-nums;
+    @apply bg-krem font-sans text-biji tabular-nums;
     caret-color: var(--color-pangkal);
   }
 
@@ -92,27 +90,27 @@
 }
 
 @utility pola-mati {
-  background: var(--color-dinding-malam);
+  background: var(--color-meja-malam);
 }
 
 @utility pola-tanpa_data {
-  background: radial-gradient(var(--color-kering) 1px, transparent 1.4px) 0 0 /
-    6px 6px;
+  background: radial-gradient(currentColor 1px, transparent 1.4px) 0 0 / 5px 5px;
 }
 
 /* Lingkaran cahaya berpusat di lampu 3D. Letaknya mengikuti tinggi adegan karena
    kamera memakai sudut pandang vertikal yang tetap. */
 @utility kamar {
-  --tinggi: 46svh;
-  --atas: 4rem;
-  --lampu-x: calc(50% - 0.233 * var(--tinggi));
-  --lampu-y: calc(var(--atas) + 0.18 * var(--tinggi));
-  --tepi-meja: calc(var(--atas) + 0.8 * var(--tinggi));
+  --tinggi: 47svh;
+  --atas: 3.5rem;
+  --pusat: 52%;
+  --lampu-x: calc(var(--pusat) + 0.228 * var(--tinggi));
+  --lampu-y: calc(var(--atas) + 0.119 * var(--tinggi));
+  --tepi-meja: calc(var(--atas) + 0.774 * var(--tinggi));
 
   @variant lg {
-    --tinggi: max(40rem, 92svh);
+    --tinggi: max(42rem, 97svh);
     --atas: 0rem;
-    --lampu-x: calc(70% - 0.233 * var(--tinggi));
+    --pusat: 55%;
   }
 }
 
@@ -128,9 +126,9 @@
     inset: 0;
     background: radial-gradient(
       circle at var(--lampu-x) var(--lampu-y),
-      rgb(255 252 232 / 0.95),
-      rgb(255 248 220 / 0.45) 14rem,
-      transparent 42rem
+      white,
+      rgb(255 253 245 / 0.6) 16rem,
+      transparent 46rem
     );
   }
 

@@ -45,7 +45,7 @@ export function FormMasuk({ saatMasuk }: { saatMasuk: () => void }) {
         className="m-auto w-[min(26rem,calc(100vw-2.5rem))] rounded-kontrol bg-butter p-7 text-biji transition-[transform,opacity] duration-300 ease-lembut backdrop:bg-biji/70 backdrop:transition-opacity backdrop:duration-300 starting:open:translate-y-8 starting:open:opacity-0 starting:open:backdrop:opacity-0"
       >
         <form onSubmit={kirim}>
-          <h2 id="judul-masuk" className="font-judul text-3xl">
+          <h2 id="judul-masuk" className="font-judul text-3xl font-medium">
             Masuk sebagai peneliti
           </h2>
           <p className="mt-2">
