@@ -26,8 +26,34 @@
     @apply bg-butter font-sans text-biji tabular-nums;
   }
 
+  button {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
+}
+
+/* Setiap keadaan punya pola sendiri supaya terbaca tanpa mengandalkan warna. */
+@utility pola-ada_orang {
+  background: var(--color-kelopak);
+}
+
+@utility pola-kosong {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-biji) 0 1.5px,
+    var(--color-pangkal) 1.5px 7px
+  );
+}
+
+@utility pola-mati {
+  background: var(--color-panggung);
+}
+
+@utility pola-tanpa_data {
+  background: radial-gradient(var(--color-kering) 1px, transparent 1.4px) 0 0 /
+    6px 6px;
 }
