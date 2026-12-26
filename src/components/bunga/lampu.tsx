@@ -12,8 +12,8 @@ import { kapLampu } from "./geometri";
 import { WARNA } from "./ukuran";
 
 const TALI = 34;
-// Di kiri depan bunga: arah hadap kepalanya, dan di luar jangkauan tombol di kepala halaman.
-const LETAK = [-8.6, 25.6 + TALI, -2] as const;
+// Di sisi bunga menunduk, dan cukup tinggi supaya kepalanya lewat di bawah lampu.
+const LETAK = [7.4, 23.4 + TALI, -2] as const;
 const REDUP = {
   langit: 1.1,
   utama: 0.5,
@@ -21,10 +21,10 @@ const REDUP = {
   warna: new Color("#a9bfd6"),
 };
 const TERANG = {
-  langit: 1.7,
-  utama: 3.5,
-  samping: 1.2,
-  warna: new Color("#ffe6b8"),
+  langit: 2.3,
+  utama: 3.1,
+  samping: 1.7,
+  warna: new Color("#fff0c4"),
 };
 
 type Props = { menyala: boolean; gerakMinimal: boolean };
@@ -66,7 +66,7 @@ export function Lampu({ menyala, gerakMinimal }: Props) {
       <hemisphereLight ref={langit} args={["#fff6e0", "#b89b6e"]} />
       <directionalLight
         ref={utama}
-        position={[-14, 42, 28]}
+        position={[12, 50, 27]}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-24}
@@ -78,7 +78,7 @@ export function Lampu({ menyala, gerakMinimal }: Props) {
         shadow-normalBias={0.18}
         shadow-radius={5}
       />
-      <directionalLight ref={samping} position={[24, 14, 38]} />
+      <directionalLight ref={samping} position={[-24, 12, 40]} />
       <group ref={gantungan} position={LETAK}>
         <group position-y={-TALI}>
           <mesh geometry={kapLampu}>
@@ -88,17 +88,17 @@ export function Lampu({ menyala, gerakMinimal }: Props) {
               side={DoubleSide}
             />
           </mesh>
-          <mesh position-y={0.7}>
-            <sphereGeometry args={[1.35, 24, 16]} />
+          <mesh position-y={0.6}>
+            <sphereGeometry args={[1.15, 24, 16]} />
             <meshStandardMaterial
               ref={bohlam}
               color="#e9dcc0"
               emissive="#ffe9a8"
             />
           </mesh>
-          <mesh position-y={4 + TALI / 2}>
+          <mesh position-y={3.5 + TALI / 2}>
             <cylinderGeometry args={[0.1, 0.1, TALI, 8]} />
-            <meshStandardMaterial color={WARNA.bijiTerang} roughness={0.9} />
+            <meshStandardMaterial color={WARNA.tali} roughness={0.9} />
           </mesh>
         </group>
       </group>

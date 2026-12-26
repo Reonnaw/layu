@@ -4,6 +4,9 @@ import { type Group, MathUtils } from "three";
 
 // Setelah lama diam, selang pertama bisa beberapa detik dan membuat adegan melompat.
 const SELANG_MAKS = 1 / 30;
+const LANGKAH = 4;
+const KAKU = 24;
+const REDAM = 4.4;
 
 type Pilihan = { awal: number; kecepatan: number; gerakMinimal: boolean };
 
@@ -29,6 +32,48 @@ export function useMendekat(
   });
 }
 
+type Terapkan = (nilai: number, laju: number) => void;
+
+// Pegas yang kurang teredam: bunga jatuh melewati tujuannya, mengayun, lalu diam.
+export function usePegas(
+  tujuan: number,
+  { awal, gerakMinimal }: Omit<Pilihan, "kecepatan">,
+  terapkan: Terapkan,
+) {
+  const nilai = useRef(awal);
+  const laju = useRef(0);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => invalidate(), [tujuan, gerakMinimal, invalidate]);
+
+  const sentil = useCallback(
+    (dorongan: number) => {
+      if (gerakMinimal) return;
+      laju.current += dorongan;
+      invalidate();
+    },
+    [gerakMinimal, invalidate],
+  );
+
+  useFrame((_, selang) => {
+    const jeda = Math.min(selang, SELANG_MAKS) / LANGKAH;
+    for (let i = 0; i < LANGKAH; i++) {
+      const tarikan = (tujuan - nilai.current) * KAKU;
+      laju.current += (tarikan - laju.current * REDAM) * jeda;
+      nilai.current += laju.current * jeda;
+    }
+    const diam =
+      Math.abs(tujuan - nilai.current) < 0.15 && Math.abs(laju.current) < 1;
+    if (gerakMinimal || diam) {
+      nilai.current = tujuan;
+      laju.current = 0;
+    }
+    terapkan(nilai.current, laju.current);
+    if (!gerakMinimal && !diam) invalidate();
+  });
+
+  return sentil;
+}
 export function useGoyang(simpangan: number, gerakMinimal: boolean) {
   const ref = useRef<Group>(null);
   const kuat = useRef(0);

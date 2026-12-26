@@ -1,26 +1,30 @@
 // Dalam sentimeter. Sesuaikan setelah alat dirakit.
 export const UKURAN = {
-  pot: { tinggi: 5.5, jariAtas: 4.1, jariBawah: 2.9 },
-  tiang: { tinggi: 6.5, jari: 0.34 },
-  servo: { lebar: 1.2, tinggi: 2.3, tebal: 2.2 },
+  pot: { tinggi: 5, jariAtas: 3.7, jariBawah: 2.6 },
+  tiang: { tinggi: 4, jari: 0.2 },
+  servo: { tinggi: 1.5, jari: 0.34 },
   tangkai: { panjang: 10.5, jari: 0.2 },
-  kepala: { jari: 5, jariBiji: 1.67 },
+  daun: { panjang: 6.2, jari: 0.27 },
+  kepala: { jari: 5, jariBiji: 1.75 },
 };
 
 export const TINGGI_SIKU = UKURAN.pot.tinggi + UKURAN.tiang.tinggi;
 
+// Tangkai layu ke arah serong supaya lengkungnya terlihat dari samping.
+export const ARAH_HADAP = 0.6;
+
 export const WARNA = {
-  kelopak: "#f5b418",
-  kelopakTerang: "#ffc83d",
-  pangkal: "#d57407",
-  biji: "#2a1408",
-  bijiTerang: "#6b3a18",
-  daun: "#5b7a22",
-  daunTerang: "#87a83a",
-  tangkai: "#5c9371",
-  tanah: "#4a2a17",
-  pot: "#fff6e3",
-  servo: "#7a4522",
-  lampu: "#c2650f",
-  kering: "#8a6a45",
+  kelopak: "#ffbf00",
+  kelopakTerang: "#ffdf33",
+  pangkal: "#d66400",
+  pangkalTua: "#963a00",
+  biji: "#1d0803",
+  daun: "#66892a",
+  tangkai: "#4a9a82",
+  tanah: "#5a3520",
+  pot: "#fffaf0",
+  lampu: "#f2913d",
+  tali: "#8a4b12",
+  kering: "#a87d45",
+  daunKering: "#7d7238",
 };
