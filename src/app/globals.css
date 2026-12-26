@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+@theme {
+  --color-kelopak: #f5b418;
+  --color-kelopak-terang: #fcc137;
+  --color-pangkal: #d57407;
+  --color-biji: #260f04;
+  --color-daun: #495f1a;
+  --color-tangkai: #47745d;
+  --color-batang: #2a5140;
+  --color-panggung: #1e3c2f;
+  --color-butter: #fff9e1;
+  --color-butter-tua: #fcefc0;
+  --color-kering: #8a6a45;
+
+  --radius-kontrol: 6px;
+}
+
+@theme inline {
+  --font-judul: var(--font-gabarito);
+  --font-sans: var(--font-hanken);
+}
+
+@layer base {
+  body {
+    @apply bg-butter font-sans text-biji tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
