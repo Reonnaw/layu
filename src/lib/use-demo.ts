@@ -11,8 +11,7 @@ type Demo = {
   gerak: Gerak;
 };
 type Aksi =
-  | { jenis: "lampu" | "orang" | "ulangi" }
-  | { jenis: "waktu"; selang: number };
+  { jenis: "lampu" | "orang" | "ulangi" } | { jenis: "waktu"; selang: number };
 
 const AWAL: Demo = {
   lampu: true,

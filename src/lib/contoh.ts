@@ -35,9 +35,36 @@ export const MALAM_CONTOH: MalamIni = {
 // keluar dengan lampu menyala. Rata-rata kedua fase sengaja dibuat hampir sama.
 type Malam = [menit: number, keluar: number, menyala: number] | null;
 const ANGKA: Record<Kamar, Malam[]> = {
-  A: [[42, 5, 3], [18, 3, 1], null, [35, 4, 2], [31, 4, 2], [44, 6, 3], [0, 2, 0], [52, 5, 4]],
-  B: [[15, 2, 1], [38, 4, 3], [27, 3, 2], [22, 5, 2], [29, 4, 2], [12, 3, 1], null, [37, 4, 3]],
-  C: [[51, 6, 4], null, [8, 1, 1], [33, 4, 2], [24, 3, 2], [47, 5, 3], [19, 4, 1], [35, 3, 3]],
+  A: [
+    [42, 5, 3],
+    [18, 3, 1],
+    null,
+    [35, 4, 2],
+    [31, 4, 2],
+    [44, 6, 3],
+    [0, 2, 0],
+    [52, 5, 4],
+  ],
+  B: [
+    [15, 2, 1],
+    [38, 4, 3],
+    [27, 3, 2],
+    [22, 5, 2],
+    [29, 4, 2],
+    [12, 3, 1],
+    null,
+    [37, 4, 3],
+  ],
+  C: [
+    [51, 6, 4],
+    null,
+    [8, 1, 1],
+    [33, 4, 2],
+    [24, 3, 2],
+    [47, 5, 3],
+    [19, 4, 1],
+    [35, 3, 3],
+  ],
 };
 
 export const riwayatContoh = (kamar: Kamar): RingkasanMalam[] =>
