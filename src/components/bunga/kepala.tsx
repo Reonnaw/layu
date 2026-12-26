@@ -1,4 +1,3 @@
-import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import {
   type BufferAttribute,
@@ -6,25 +5,56 @@ import {
   DoubleSide,
   type Group,
   MathUtils,
-  MeshStandardMaterial,
+  MeshPhysicalMaterial,
 } from "three";
-import { buatBulu, daun, kelopak, kubah, tangkai } from "./geometri";
+import { buatBulu } from "./bulu";
+import { useGoyang, useMendekat } from "./gerak";
+import { daun, kelopak, kubah, tangkai } from "./geometri";
 import { TINGGI_SIKU, UKURAN, WARNA } from "./ukuran";
 
 const SUDUT_PENUH = 100;
-const KECEPATAN = 3.5;
 
-const bahanKelopak = new MeshStandardMaterial({
-  vertexColors: true,
-  roughness: 1,
-  side: DoubleSide,
-});
+// Kilau tepi (sheen) meniru serat kawat bulu yang menangkap cahaya dari samping.
+const beludru = (warna: string, kilau: string) =>
+  new MeshPhysicalMaterial({
+    color: warna,
+    roughness: 1,
+    sheen: 0.6,
+    sheenRoughness: 0.5,
+    sheenColor: kilau,
+  });
+
+const bahanKelopak = beludru("white", WARNA.kelopakTerang);
+bahanKelopak.vertexColors = true;
+bahanKelopak.side = DoubleSide;
+const bahanKubah = beludru(WARNA.biji, WARNA.bijiTerang);
+const bahanDaun = beludru(WARNA.daun, WARNA.daunTerang);
+const bahanTangkai = beludru(WARNA.tangkai, WARNA.tangkai);
 
 // Jumlah seluruh helai paling banyak 6.000.
-const buluKelopak = buatBulu({ permukaan: kelopak, jumlah: 4100, panjang: 0.3 });
-const buluKubah = buatBulu({ permukaan: kubah, jumlah: 900, panjang: 0.22, warna: WARNA.bijiTerang });
-const buluDaun = buatBulu({ permukaan: daun, jumlah: 600, panjang: 0.2, warna: WARNA.daunTerang });
-const buluTangkai = buatBulu({ permukaan: tangkai, jumlah: 400, panjang: 0.13, warna: WARNA.tangkai });
+const buluKelopak = buatBulu({
+  permukaan: kelopak,
+  jumlah: 4100,
+  panjang: 0.3,
+});
+const buluKubah = buatBulu({
+  permukaan: kubah,
+  jumlah: 900,
+  panjang: 0.24,
+  warna: WARNA.bijiTerang,
+});
+const buluDaun = buatBulu({
+  permukaan: daun,
+  jumlah: 600,
+  panjang: 0.2,
+  warna: WARNA.daunTerang,
+});
+const buluTangkai = buatBulu({
+  permukaan: tangkai,
+  jumlah: 400,
+  panjang: 0.13,
+  warna: WARNA.tangkai,
+});
 
 const kering = new Color(WARNA.kering).toArray();
 const berwarna = [kelopak.getAttribute("color"), buluKelopak.instanceColor].map(
@@ -45,44 +75,42 @@ function pudarkan(layu: number) {
   }
 }
 
-type Props = { sudut: number; gerakMinimal: boolean };
+type Props = { sudut: number; lampu: boolean; gerakMinimal: boolean };
 
-export function KepalaBunga({ sudut, gerakMinimal }: Props) {
+export function KepalaBunga({ sudut, lampu, gerakMinimal }: Props) {
   const siku = useRef<Group>(null);
-  const kini = useRef(sudut);
-  const invalidate = useThree((s) => s.invalidate);
+  const { ref: ayun, goyang } = useGoyang(0.07, gerakMinimal);
 
-  useEffect(() => invalidate(), [sudut, gerakMinimal, invalidate]);
-
-  useFrame((_, selang) => {
-    if (!siku.current) return;
-    // Setelah lama diam, selang pertama bisa beberapa detik dan membuat bunga melompat.
-    const berikut = MathUtils.damp(kini.current, sudut, KECEPATAN, Math.min(selang, 1 / 30));
-    const sampai = gerakMinimal || Math.abs(berikut - sudut) < 0.05;
-    kini.current = sampai ? sudut : berikut;
-
-    siku.current.rotation.x = MathUtils.degToRad(kini.current);
-    pudarkan(kini.current / SUDUT_PENUH);
-    if (!sampai) invalidate();
-  });
+  // Bunga selalu masuk dari keadaan layu, lalu bangun ke sudut yang sebenarnya.
+  useMendekat(
+    sudut,
+    { awal: SUDUT_PENUH, kecepatan: 3.5, gerakMinimal },
+    (derajat) => {
+      if (siku.current) siku.current.rotation.x = MathUtils.degToRad(derajat);
+      pudarkan(derajat / SUDUT_PENUH);
+    },
+  );
+  useEffect(() => goyang(), [lampu, goyang]);
 
   return (
-    <group ref={siku} position-y={TINGGI_SIKU}>
-      <mesh geometry={tangkai} castShadow>
-        <meshStandardMaterial color={WARNA.tangkai} roughness={1} />
-      </mesh>
-      <primitive object={buluTangkai} />
-      <group position-y={UKURAN.tangkai.panjang}>
-        <mesh geometry={kelopak} material={bahanKelopak} castShadow receiveShadow />
-        <primitive object={buluKelopak} />
-        <mesh geometry={kubah} receiveShadow>
-          <meshStandardMaterial color={WARNA.biji} roughness={1} />
-        </mesh>
-        <primitive object={buluKubah} />
-        <mesh geometry={daun} castShadow>
-          <meshStandardMaterial color={WARNA.daun} roughness={1} />
-        </mesh>
-        <primitive object={buluDaun} />
+    <group ref={ayun} position-y={TINGGI_SIKU}>
+      <group ref={siku}>
+        <mesh geometry={tangkai} material={bahanTangkai} castShadow />
+        <primitive object={buluTangkai} />
+        <group position-y={UKURAN.tangkai.panjang}>
+          <mesh
+            geometry={kelopak}
+            material={bahanKelopak}
+            castShadow
+            receiveShadow
+            onPointerOver={goyang}
+          />
+          <primitive object={buluKelopak} />
+          <mesh geometry={kubah} material={bahanKubah} receiveShadow />
+          <primitive object={buluKubah} />
+          <mesh geometry={daun} material={bahanDaun} castShadow />
+          <primitive object={buluDaun} />
+        </group>
       </group>
     </group>
   );
