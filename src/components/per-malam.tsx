@@ -1,5 +1,7 @@
 import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { DAFTAR_KAMAR, type Kamar, type RingkasanMalam } from "@/lib/jenis";
+import { saatTerlihat } from "@/lib/use-muncul";
 import { tulisMalam } from "@/lib/waktu";
 import { TandaContoh } from "./tanda-contoh";
 
@@ -8,13 +10,13 @@ const GrafikMalam = dynamic(() => import("./grafik-malam"), { ssr: false });
 function TabelMalam({ malam }: { malam: RingkasanMalam[] }) {
   return (
     <details className="mt-4">
-      <summary className="w-fit cursor-pointer py-2 text-biji underline underline-offset-4">
+      <summary className="w-fit cursor-pointer py-2 font-medium text-karamel underline decoration-2 underline-offset-4 hover:text-biji">
         Lihat sebagai tabel
       </summary>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full max-w-2xl text-left">
           <thead>
-            <tr className="border-b border-biji">
+            <tr className="border-b-2 border-biji">
               <th className="py-2 pr-4">Malam</th>
               <th className="py-2 pr-4">Fase</th>
               <th className="py-2 pr-4">Menit terbuang</th>
@@ -23,7 +25,7 @@ function TabelMalam({ malam }: { malam: RingkasanMalam[] }) {
           </thead>
           <tbody>
             {malam.map((satu) => (
-              <tr key={satu.malam} className="border-b border-biji/20">
+              <tr key={satu.malam} className="border-b border-biji/15">
                 <td className="py-2 pr-4">{tulisMalam(satu.malam)}</td>
                 <td className="py-2 pr-4">{satu.fase ?? "di luar periode"}</td>
                 {satu.menitTerbuang === null ? (
@@ -50,21 +52,67 @@ function TabelMalam({ malam }: { malam: RingkasanMalam[] }) {
   );
 }
 
+function Grafik({ malam }: { malam: RingkasanMalam[] }) {
+  const wadah = useRef<HTMLDivElement>(null);
+  const [terlihat, setTerlihat] = useState(false);
+
+  // Grafik baru dipasang saat terlihat, supaya batangnya tumbuh di depan pembaca.
+  useEffect(() => saatTerlihat(wadah.current!, () => setTerlihat(true)), []);
+
+  return (
+    <div ref={wadah} className="min-h-[340px]">
+      {terlihat && <GrafikMalam malam={malam} />}
+    </div>
+  );
+}
+
+function PilihKamar({
+  kamar,
+  gantiKamar,
+}: Pick<Props, "kamar" | "gantiKamar">) {
+  return (
+    <div
+      role="group"
+      aria-label="Pilih kamar"
+      className="relative grid grid-cols-3 rounded-kontrol border-2 border-biji"
+    >
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 w-1/3 rounded-[7px] bg-biji transition-transform duration-400 ease-lembut"
+        style={{
+          transform: `translateX(${DAFTAR_KAMAR.indexOf(kamar) * 100}%)`,
+        }}
+      />
+      {DAFTAR_KAMAR.map((satu) => (
+        <button
+          key={satu}
+          type="button"
+          aria-pressed={satu === kamar}
+          onClick={() => gantiKamar(satu)}
+          className="relative min-h-11 rounded-[7px] px-4 font-semibold transition-colors duration-200 hover:text-karamel aria-pressed:text-butter"
+        >
+          Kamar {satu}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Isi({ riwayat }: { riwayat: RingkasanMalam[] | "memuat" | "gagal" }) {
   if (riwayat === "memuat") {
-    return <p className="min-h-[21rem]">Memuat riwayat kamar.</p>;
+    return <p className="min-h-[24rem]">Memuat riwayat kamar.</p>;
   }
   if (riwayat === "gagal") {
-    return <p>Riwayat tidak bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>;
+    return (
+      <p>Riwayat tidak bisa dimuat. Muat ulang halaman untuk mencoba lagi.</p>
+    );
   }
   if (riwayat.length === 0) {
     return <p>Belum ada malam yang tercatat di kamar ini.</p>;
   }
   return (
     <>
-      <div className="min-h-[280px]">
-        <GrafikMalam malam={riwayat} />
-      </div>
+      <Grafik malam={riwayat} />
       <TabelMalam malam={riwayat} />
     </>
   );
@@ -82,33 +130,29 @@ export function PerMalam({ kamar, gantiKamar, riwayat, contoh }: Props) {
     <section aria-labelledby="judul-per-malam">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="judul-per-malam" className="font-judul text-xl font-semibold">
+          <h2 id="judul-per-malam" className="text-xl font-semibold">
             Per malam
           </h2>
           {contoh && <TandaContoh />}
         </div>
-        <div role="group" aria-label="Pilih kamar" className="flex">
-          {DAFTAR_KAMAR.map((satu) => (
-            <button
-              key={satu}
-              type="button"
-              aria-pressed={satu === kamar}
-              onClick={() => gantiKamar(satu)}
-              className="min-h-11 border border-biji px-4 font-medium text-biji not-first:-ml-px first:rounded-l-kontrol last:rounded-r-kontrol hover:bg-biji/8 focus-visible:z-10 aria-pressed:bg-biji aria-pressed:text-butter"
-            >
-              Kamar {satu}
-            </button>
-          ))}
-        </div>
+        <PilihKamar kamar={kamar} gantiKamar={gantiKamar} />
       </div>
-      <p className="mt-6">Menit lampu menyala saat kamar kosong</p>
-      <ul className="mt-2 mb-4 flex flex-wrap gap-x-6 gap-y-1">
+      <p className="mt-6 max-w-[22ch] font-judul text-3xl leading-[1.1] text-balance sm:text-4xl">
+        Menit lampu menyala saat kamar kosong
+      </p>
+      <ul className="mt-4 mb-6 flex flex-wrap gap-x-6 gap-y-1">
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-4 border border-biji bg-cokelat" />
+          <span
+            aria-hidden
+            className="size-4 border-2 border-biji bg-cokelat"
+          />
           Fase diam, bunga sengaja tidak bergerak.
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-4 border border-biji bg-kelopak" />
+          <span
+            aria-hidden
+            className="size-4 border-2 border-biji bg-kelopak"
+          />
           Fase aktif, bunga menunduk.
         </li>
       </ul>

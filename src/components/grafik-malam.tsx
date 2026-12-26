@@ -18,9 +18,10 @@ import { tulisMalam } from "@/lib/waktu";
 const LEBAR_PER_MALAM = 40;
 const BATANG = {
   stackId: "malam",
-  maxBarSize: 24,
-  isAnimationActive: false,
-  radius: [4, 4, 0, 0] as [number, number, number, number],
+  maxBarSize: 44,
+  animationDuration: 900,
+  strokeWidth: 2,
+  radius: [6, 6, 0, 0] as [number, number, number, number],
 };
 
 function tandaMalam(malam: RingkasanMalam[]) {
@@ -54,7 +55,7 @@ function Keterangan({ active, payload }: TooltipContentProps) {
   const malam: RingkasanMalam | undefined = payload[0]?.payload;
   if (!active || !malam) return null;
   return (
-    <div className="border border-biji bg-butter px-3 py-2 text-sm">
+    <div className="rounded-kontrol bg-biji px-4 py-3 text-sm text-butter">
       <p className="font-semibold">
         {malam.menitTerbuang === null
           ? "Tidak ada data"
@@ -81,7 +82,7 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
   return (
     <div className="overflow-x-auto">
       <div style={{ minWidth: malam.length * LEBAR_PER_MALAM }}>
-        <ResponsiveContainer width="100%" height={280}>
+        <ResponsiveContainer width="100%" height={340}>
           <BarChart
             data={malam}
             margin={{ top: 24, right: 4, bottom: 0, left: 0 }}
@@ -89,7 +90,7 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
             <CartesianGrid
               vertical={false}
               stroke="var(--color-biji)"
-              strokeOpacity={0.18}
+              strokeOpacity={0.12}
             />
             <XAxis
               dataKey="malam"
@@ -108,16 +109,21 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
             />
             <Tooltip
               content={Keterangan}
-              cursor={{ fill: "var(--color-biji)", fillOpacity: 0.08 }}
+              cursor={{ fill: "var(--color-kelopak)", fillOpacity: 0.18 }}
               isAnimationActive={false}
             />
             <Bar
               {...BATANG}
               dataKey={menitFase("diam")}
-              fill="var(--color-tangkai)"
+              fill="var(--color-cokelat)"
               stroke="var(--color-biji)"
             >
-              <LabelList position="top" fill="var(--color-biji)" fontSize={14} />
+              <LabelList
+                position="top"
+                fill="var(--color-biji)"
+                fontSize={14}
+                fontWeight={600}
+              />
             </Bar>
             <Bar
               {...BATANG}
@@ -125,7 +131,12 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
               fill="var(--color-kelopak)"
               stroke="var(--color-biji)"
             >
-              <LabelList position="top" fill="var(--color-biji)" fontSize={14} />
+              <LabelList
+                position="top"
+                fill="var(--color-biji)"
+                fontSize={14}
+                fontWeight={600}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

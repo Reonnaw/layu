@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-const KUERI = "(prefers-reduced-motion: reduce)";
+export const KUERI_GERAK_MINIMAL = "(prefers-reduced-motion: reduce)";
 
 function langganan(berubah: () => void) {
-  const media = matchMedia(KUERI);
+  const media = matchMedia(KUERI_GERAK_MINIMAL);
   media.addEventListener("change", berubah);
   return () => media.removeEventListener("change", berubah);
 }
@@ -11,6 +11,6 @@ function langganan(berubah: () => void) {
 export const useGerakMinimal = () =>
   useSyncExternalStore(
     langganan,
-    () => matchMedia(KUERI).matches,
+    () => matchMedia(KUERI_GERAK_MINIMAL).matches,
     () => false,
   );
