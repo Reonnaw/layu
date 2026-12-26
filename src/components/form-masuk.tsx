@@ -1,9 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import {
-  tombolHalaman,
-  tombolHalamanUtama,
-  tombolPanel,
-} from "./tombol";
+import { tombolHalaman, tombolHalamanUtama, tombolPanel } from "./tombol";
 
 export function FormMasuk({ saatMasuk }: { saatMasuk: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -46,10 +42,10 @@ export function FormMasuk({ saatMasuk }: { saatMasuk: () => void }) {
       <dialog
         ref={dialog}
         aria-labelledby="judul-masuk"
-        className="m-auto w-[min(24rem,calc(100vw-2.5rem))] border border-batang bg-butter p-6 text-biji backdrop:bg-biji/60"
+        className="m-auto w-[min(26rem,calc(100vw-2.5rem))] rounded-kontrol bg-butter p-7 text-biji transition-[transform,opacity] duration-300 ease-lembut backdrop:bg-biji/70 backdrop:transition-opacity backdrop:duration-300 starting:open:translate-y-8 starting:open:opacity-0 starting:open:backdrop:opacity-0"
       >
         <form onSubmit={kirim}>
-          <h2 id="judul-masuk" className="font-judul text-2xl font-semibold">
+          <h2 id="judul-masuk" className="font-judul text-3xl">
             Masuk sebagai peneliti
           </h2>
           <p className="mt-2">
@@ -65,7 +61,7 @@ export function FormMasuk({ saatMasuk }: { saatMasuk: () => void }) {
             autoComplete="current-password"
             required
             aria-describedby="pesan-masuk"
-            className="mt-1 h-11 w-full rounded-kontrol border border-batang bg-white px-3"
+            className="mt-1 h-12 w-full rounded-kontrol border-2 border-biji/40 bg-white px-3 focus:border-biji"
           />
           <p id="pesan-masuk" role="alert" className="mt-2 min-h-lh">
             {pesan}

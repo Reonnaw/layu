@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { Gabarito, Hanken_Grotesk } from "next/font/google";
+import { Caprasimo, Figtree } from "next/font/google";
 import "./globals.css";
 
-const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
-const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
+const caprasimo = Caprasimo({
+  weight: "400",
+  variable: "--font-caprasimo",
+  subsets: ["latin"],
+});
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "LAYU",
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${gabarito.variable} ${hanken.variable}`}>
+    <html lang="id" className={`${caprasimo.variable} ${figtree.variable}`}>
       <body>{children}</body>
     </html>
   );

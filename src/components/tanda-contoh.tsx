@@ -1,3 +1,3 @@
 export function TandaContoh() {
-  return <p className="font-medium">Data contoh, bukan hasil pengujian</p>;
+  return <p className="mt-1">Data contoh, bukan hasil pengujian</p>;
 }

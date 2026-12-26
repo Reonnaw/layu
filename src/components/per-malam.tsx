@@ -8,13 +8,13 @@ const GrafikMalam = dynamic(() => import("./grafik-malam"), { ssr: false });
 function TabelMalam({ malam }: { malam: RingkasanMalam[] }) {
   return (
     <details className="mt-4">
-      <summary className="w-fit cursor-pointer py-2 text-batang underline underline-offset-4">
+      <summary className="w-fit cursor-pointer py-2 text-biji underline underline-offset-4">
         Lihat sebagai tabel
       </summary>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full max-w-2xl text-left">
           <thead>
-            <tr className="border-b border-batang">
+            <tr className="border-b border-biji">
               <th className="py-2 pr-4">Malam</th>
               <th className="py-2 pr-4">Fase</th>
               <th className="py-2 pr-4">Menit terbuang</th>
@@ -23,7 +23,7 @@ function TabelMalam({ malam }: { malam: RingkasanMalam[] }) {
           </thead>
           <tbody>
             {malam.map((satu) => (
-              <tr key={satu.malam} className="border-b border-batang/20">
+              <tr key={satu.malam} className="border-b border-biji/20">
                 <td className="py-2 pr-4">{tulisMalam(satu.malam)}</td>
                 <td className="py-2 pr-4">{satu.fase ?? "di luar periode"}</td>
                 {satu.menitTerbuang === null ? (
@@ -94,7 +94,7 @@ export function PerMalam({ kamar, gantiKamar, riwayat, contoh }: Props) {
               type="button"
               aria-pressed={satu === kamar}
               onClick={() => gantiKamar(satu)}
-              className="min-h-11 border border-batang px-4 font-medium text-batang not-first:-ml-px first:rounded-l-kontrol last:rounded-r-kontrol hover:bg-batang/8 focus-visible:z-10 aria-pressed:bg-batang aria-pressed:text-butter"
+              className="min-h-11 border border-biji px-4 font-medium text-biji not-first:-ml-px first:rounded-l-kontrol last:rounded-r-kontrol hover:bg-biji/8 focus-visible:z-10 aria-pressed:bg-biji aria-pressed:text-butter"
             >
               Kamar {satu}
             </button>
@@ -104,7 +104,7 @@ export function PerMalam({ kamar, gantiKamar, riwayat, contoh }: Props) {
       <p className="mt-6">Menit lampu menyala saat kamar kosong</p>
       <ul className="mt-2 mb-4 flex flex-wrap gap-x-6 gap-y-1">
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-4 border border-biji bg-tangkai" />
+          <span aria-hidden className="size-4 border border-biji bg-cokelat" />
           Fase diam, bunga sengaja tidak bergerak.
         </li>
         <li className="flex items-center gap-2">

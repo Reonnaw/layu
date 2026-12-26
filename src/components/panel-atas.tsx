@@ -23,7 +23,7 @@ export function PanelAtas({
 }: Props) {
   const gerakMinimal = useGerakMinimal();
   return (
-    <div className="bg-panggung text-butter">
+    <div className="bg-dinding-malam text-butter">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {kepala}
         <main className="grid pb-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:pb-0">

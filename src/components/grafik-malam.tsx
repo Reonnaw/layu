@@ -54,7 +54,7 @@ function Keterangan({ active, payload }: TooltipContentProps) {
   const malam: RingkasanMalam | undefined = payload[0]?.payload;
   if (!active || !malam) return null;
   return (
-    <div className="border border-batang bg-butter px-3 py-2 text-sm">
+    <div className="border border-biji bg-butter px-3 py-2 text-sm">
       <p className="font-semibold">
         {malam.menitTerbuang === null
           ? "Tidak ada data"
@@ -88,7 +88,7 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
           >
             <CartesianGrid
               vertical={false}
-              stroke="var(--color-batang)"
+              stroke="var(--color-biji)"
               strokeOpacity={0.18}
             />
             <XAxis
@@ -108,7 +108,7 @@ export default function GrafikMalam({ malam }: { malam: RingkasanMalam[] }) {
             />
             <Tooltip
               content={Keterangan}
-              cursor={{ fill: "var(--color-batang)", fillOpacity: 0.08 }}
+              cursor={{ fill: "var(--color-biji)", fillOpacity: 0.08 }}
               isAnimationActive={false}
             />
             <Bar

@@ -14,8 +14,7 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
   const { demo, kirim } = useDemo();
   const [kamar, setKamar] = useState<Kamar>("A");
   const { lampu, diKamar, detikKosong, gerak } = demo;
-  const menunggu =
-    lampu && gerak.sisaTahan > 0 && detikKosong < KOSONG_SETELAH;
+  const menunggu = lampu && gerak.sisaTahan > 0 && detikKosong < KOSONG_SETELAH;
 
   return (
     <>
@@ -32,7 +31,7 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
         sudutAkhir={gerak.laju > 0 ? 0 : gerak.sudut}
         lampu={lampu}
       >
-        <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+        <div className="mt-6 flex flex-wrap gap-1.5 sm:gap-3">
           <button
             type="button"
             className={tombolPanelUtama}
@@ -57,7 +56,7 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
         </div>
       </PanelAtas>
       <MalamIni malam={MALAM_CONTOH} contoh />
-      <div className="mx-auto max-w-6xl space-y-12 px-5 py-10 sm:px-8 sm:py-14">
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-8 sm:py-20">
         <PerMalam
           kamar={kamar}
           gantiKamar={setKamar}

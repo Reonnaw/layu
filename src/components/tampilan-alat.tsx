@@ -31,27 +31,24 @@ export function TampilanAlat({ kepala, sesiHabis }: Props) {
         lampu={status?.bacaan?.lampu ?? false}
       />
       {status && <MalamIni malam={status.malamIni} />}
-      <div className="mx-auto max-w-6xl space-y-12 px-5 py-10 sm:px-8 sm:py-14">
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-8 sm:py-20">
         <PerMalam kamar={kamar} gantiKamar={setKamar} riwayat={riwayat} />
-        <section
-          aria-labelledby="judul-unduh"
-          className="border-t border-batang/25 pt-8"
-        >
-          <h2 id="judul-unduh" className="font-judul text-xl font-semibold">
+        <section aria-labelledby="judul-unduh">
+          <h2 id="judul-unduh" className="text-xl font-semibold">
             Unduh data CSV
           </h2>
-          <p className="mt-2 flex flex-wrap gap-x-6 text-batang">
+          <p className="mt-2 flex flex-wrap gap-x-6 font-medium text-karamel">
             <a
               href={`/api/csv?kamar=${kamar}`}
               download
-              className="py-2 underline underline-offset-4"
+              className="py-2 underline decoration-2 underline-offset-4 hover:text-biji"
             >
               Kamar {kamar} saja
             </a>
             <a
               href="/api/csv?kamar=semua"
               download
-              className="py-2 underline underline-offset-4"
+              className="py-2 underline decoration-2 underline-offset-4 hover:text-biji"
             >
               Semua kamar
             </a>
