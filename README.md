@@ -106,3 +106,13 @@ insert into jam_tidur (malam, kamar, pukul) values
 ```
 
 `malam` memakai tanggal saat pukul 18.00, walaupun jam tidurnya lewat tengah malam.
+
+## Menghitung menit terbuang
+
+`src/lib/hitung.ts` menghitung satu malam, dari pukul 18.00 sampai jam tidur, atau sampai pukul
+23.00 jika jam tidurnya belum diisi.
+
+- Kepergian adalah 10 menit atau lebih tanpa orang terdeteksi, dihitung sejak deteksi terakhir.
+- Menit terbuang adalah lama lampu menyala selama kepergian.
+- Satu bacaan berlaku sampai bacaan berikutnya, paling lama 2 menit. Selebihnya tidak ada data.
+- Kepergian yang masih berjalan pada jam tidur dibuang, karena penghuninya tidur di kamar.
