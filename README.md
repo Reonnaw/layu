@@ -6,7 +6,7 @@ menampilkan bunga 3D yang mengikuti alat, serta menerima dan menyimpan data peng
 
 Tanpa masuk, halaman berjalan dalam mode demo: satu detik mewakili satu menit, semua
 dihitung di browser, dan grafiknya memakai data contoh. Aturan geraknya ada di
-`src/lib/aturan.ts` dan angkanya harus sama dengan kode ESP32. Ukuran pot, tiang, dan
+`src/lib/aturan.ts` dan angkanya harus sama dengan `alat/layu/aturan.h`. Ukuran pot, tiang, dan
 tangkai ada di `src/components/bunga/ukuran.ts`.
 
 ## Menjalankan
@@ -32,6 +32,24 @@ Halaman terbuka di http://localhost:3000. Pemeriksaan kode: `pnpm test`, `pnpm l
 | `KUNCI_ALAT`          | Kunci yang dikirim ESP32 di header `x-layu-key`   |
 | `KATA_SANDI`          | Kata sandi peneliti                               |
 | `RAHASIA_SESI`        | Teks acak panjang untuk menandatangani cookie sesi |
+
+## Memasang kode ESP32
+
+Kodenya ada di `alat/layu`. Sambungan kabel dan pengaturan papan tertulis di bagian atas
+`layu.ino`.
+
+1. Salin `alat/layu/rahasia.contoh.h` menjadi `alat/layu/rahasia.h`, lalu isi WiFi, alamat
+   web, dan kunci. `KUNCI_ALAT` harus sama dengan di web.
+2. Unggah `layu.ino` dengan `MODE_UJI` bernilai `true`. Satu menit menjadi 3 detik dan tidak
+   ada data yang dikirim.
+3. Lihat Serial Monitor (115200), lalu sesuaikan `BATAS_NYALA`, `BATAS_MATI`, `PULSA_TEGAK`,
+   dan `PULSA_LAYU`.
+4. Isi tabel `periode`, ubah `MODE_UJI` menjadi `false`, lalu unggah lagi. Kiriman yang
+   berhasil tampil sebagai `Kirim 1 bacaan: 200`.
+
+Alat mencatat setiap 30 detik dan setiap ada perubahan. Tanpa WiFi, bacaan ditahan sekitar 24
+jam selama alat tetap menyala. Pada fase `diam` bunga tidak bergerak. Tanpa periode, bunga
+bergerak seperti pada fase `aktif`.
 
 ## Kiriman ESP32
 

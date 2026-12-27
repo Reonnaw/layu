@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# WiFi dan kunci ESP32
+/alat/layu/rahasia.h
