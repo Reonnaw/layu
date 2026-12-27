@@ -5,6 +5,10 @@
     Sensor cahaya  3V3 - LDR - GPIO 34 - resistor 10k - GND
     Sensor gerak   HC-SR501: VCC -> 5V, GND -> GND, OUT -> GPIO 27
                    Jumper di H, trimpot waktu diputar ke paling singkat.
+    Radar          HLK-LD2410C: VCC -> 5V, GND -> GND, OUT -> GPIO 26. TX dan RX kosong.
+                   Atur lewat aplikasi HLKRadarTool: jarak paling jauh sebesar kamar (satu
+                   gate 0,75 m) supaya kamar sebelah tidak terbaca, dan jeda tanpa orang
+                   (no-one duration) 1 detik.
     Servo          VCC -> 5V, GND -> GND, sinyal -> GPIO 18
                    Pasang kapasitor 470 uF atau lebih di 5V dan GND dekat servo.
 
@@ -44,16 +48,23 @@ const bool CAHAYA_TERBALIK = false;
 const int PULSA_TEGAK = 1000;
 const int PULSA_LAYU = 2050;
 
+// Dalam mode uji, ketik s untuk membandingkan PIR dengan PIR dan radar. Ada 1 menit untuk
+// bersiap, lalu 15 menit dihitung dengan waktu sebenarnya. Bunga diam selama sesi.
+const uint32_t SESI_SIAP_MS = 60000;
+const uint32_t SESI_LAMA_MS = 15 * 60000;
+
 // ===================== 2. PENGATURAN LANJUTAN =====================
 
 const uint8_t PIN_CAHAYA = 34;  // harus GPIO 32 sampai 39, pin lain terganggu WiFi
 const uint8_t PIN_GERAK = 27;
+const uint8_t PIN_RADAR = 26;
 const uint8_t PIN_SERVO = 18;
 
 const float PERCEPATAN = MODE_UJI ? 20 : 1;
 const float LAJU_SERVO = 20;             // derajat per detik, supaya bunga tidak tersentak
 const uint32_t LAMPU_STABIL_MS = 2000;   // bayangan orang lewat tidak dianggap lampu mati
 const uint32_t ABAIKAN_GERAK_MS = 5000;  // gerakan bunga sendiri tidak dianggap orang
+const uint32_t ABAIKAN_RADAR_MS = 8000;  // bawaan pabrik radar menahan OUT selama 5 detik
 const uint32_t SELANG_CATAT_MS = 30000;
 const uint32_t SELANG_ULANG_MS = 10000;
 const time_t WAKTU_TERAWAL = 1767200400;  // 1 Januari 2026 WIB, sama dengan batas di web
@@ -76,6 +87,26 @@ struct Bacaan {
 QueueHandle_t antrean;
 Preferences simpanan;
 volatile bool faseDiam = false;
+
+// Hasil satu sesi uji sensor, dalam milidetik.
+struct CatatanSesi {
+  uint32_t deteksiTerakhir, terlamaKosong, terdeteksi;
+
+  void catat(bool ada, uint32_t kini, uint32_t selang) {
+    if (ada) {
+      deteksiTerakhir = kini;
+      terdeteksi += selang;
+    }
+    terlamaKosong = max(terlamaKosong, kini - deteksiTerakhir);
+  }
+
+  void tampil(const char* nama) const {
+    Serial.printf(
+      "  %s: terdeteksi %lu dtk, terlama kosong %lu dtk\n", nama,
+      (unsigned long)(terdeteksi + 999) / 1000, (unsigned long)terlamaKosong / 1000
+    );
+  }
+};
 
 Gerak gerak = {0, 0, 0};
 float sudutServo = 0;
@@ -167,6 +198,7 @@ void tugasKirim(void*) {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_GERAK, INPUT_PULLDOWN);
+  pinMode(PIN_RADAR, INPUT_PULLDOWN);
   ledcAttach(PIN_SERVO, 50, 16);
   tulisServo();
   lampu = bacaCahaya() > BATAS_NYALA;
@@ -193,12 +225,17 @@ void setup() {
 }
 
 void loop() {
-  static uint32_t sebelumnya = millis(), gerakanTerakhir = millis(), turunTerakhir = 0;
+  static uint32_t sebelumnya = millis(), deteksiTerakhir = millis();
+  static uint32_t turunTerakhir = 0, bungaBergerak = 0;
   static uint32_t lampuSama = 0, catatTerakhir = 0, tampilTerakhir = 0;
+  static bool sesiJalan = false;
+  static uint32_t sesiMulai = 0;
+  static CatatanSesi sesiPir, sesiGabungan;
 
   const int cahaya = bacaCahaya();
   const uint32_t kini = millis();
-  const float selang = (kini - sebelumnya) / 1000.0f;
+  const uint32_t selangMs = kini - sebelumnya;
+  const float selang = selangMs / 1000.0f;
   sebelumnya = kini;
 
   const bool terang = cahaya > (lampu ? BATAS_MATI : BATAS_NYALA);
@@ -208,19 +245,43 @@ void loop() {
     lampu = terang;
   }
 
-  const bool adaGerakan = digitalRead(PIN_GERAK) && kini - turunTerakhir >= ABAIKAN_GERAK_MS;
-  if (adaGerakan) gerakanTerakhir = kini;
-  const float detikKosong = (kini - gerakanTerakhir) / 1000.0f * PERCEPATAN;
+  const bool pir = digitalRead(PIN_GERAK), radar = digitalRead(PIN_RADAR);
+  // Radar bisa melihat bunga yang tegak perlahan, sedangkan PIR tidak.
+  const bool adaOrang = (pir && kini - turunTerakhir >= ABAIKAN_GERAK_MS)
+                        || (radar && kini - bungaBergerak >= ABAIKAN_RADAR_MS);
+  if (adaOrang) deteksiTerakhir = kini;
+  const float detikKosong = (kini - deteksiTerakhir) / 1000.0f * PERCEPATAN;
 
   gerak = gerakBerikutnya(gerak, lampu, detikKosong, selang * PERCEPATAN);
-  const float tujuan = faseDiam ? 0 : gerak.sudut;
+  const float tujuan = faseDiam || sesiJalan ? 0 : gerak.sudut;
   if (tujuan > sudutServo) turunTerakhir = kini;
+  if (tujuan != sudutServo) bungaBergerak = kini;
   sudutServo += constrain(tujuan - sudutServo, -LAJU_SERVO * selang, LAJU_SERVO * selang);
   tulisServo();
 
   if (MODE_UJI && Serial.available()) {
-    const int pulsa = Serial.readStringUntil('\n').toInt();
-    pulsaManual = pulsa >= 500 && pulsa <= 2500 ? pulsa : 0;
+    const String ketikan = Serial.readStringUntil('\n');
+    if (ketikan.startsWith("s")) {
+      sesiJalan = true;
+      sesiMulai = kini + SESI_SIAP_MS;
+      sesiPir = sesiGabungan = {sesiMulai, 0, 0};
+      Serial.println("SESI: bersiap 1 menit.");
+    } else {
+      const int pulsa = ketikan.toInt();
+      pulsaManual = pulsa >= 500 && pulsa <= 2500 ? pulsa : 0;
+    }
+  }
+
+  const int32_t sesiMs = kini - sesiMulai;  // negatif selama bersiap
+  if (sesiJalan && sesiMs >= 0) {
+    sesiPir.catat(pir, kini, selangMs);
+    sesiGabungan.catat(pir || radar, kini, selangMs);
+    if (sesiMs >= (int32_t)SESI_LAMA_MS) {
+      sesiJalan = false;
+      Serial.println("SESI SELESAI");
+      sesiPir.tampil("PIR");
+      sesiGabungan.tampil("PIR dan radar");
+    }
   }
 
   const Bacaan b = {
@@ -228,7 +289,7 @@ void loop() {
   };
   // Selain berkala, perubahan langsung dicatat supaya menitnya tepat.
   const bool berubah = b.lampu != dicatat.lampu || abs(b.sudut - dicatat.sudut) >= 10
-                       || (adaGerakan && dicatat.detikKosong >= 60);
+                       || (adaOrang && dicatat.detikKosong >= 60);
   if (!MODE_UJI && b.waktu >= WAKTU_TERAWAL && b.waktu > dicatat.waktu
       && (berubah || kini - catatTerakhir >= SELANG_CATAT_MS)) {
     catat(b);
@@ -238,9 +299,11 @@ void loop() {
   if (kini - tampilTerakhir >= 1000) {
     tampilTerakhir = kini;
     Serial.printf(
-      "cahaya %d | lampu %s | gerakan %s | kosong %lu dtk | sudut %d%s", cahaya, lampu ? "nyala" : "mati",
-      adaGerakan ? "ada" : "-", (unsigned long)b.detikKosong, b.sudut, faseDiam ? " (fase diam)" : ""
+      "cahaya %d | lampu %s | PIR %s | radar %s | kosong %lu dtk | sudut %d%s", cahaya,
+      lampu ? "nyala" : "mati", pir ? "ada" : "-", radar ? "ada" : "-", (unsigned long)b.detikKosong,
+      b.sudut, faseDiam ? " (fase diam)" : ""
     );
+    if (sesiJalan) Serial.printf(" | sesi %ld dtk", (long)sesiMs / 1000);
     if (pulsaManual) Serial.printf(" | servo disetel %d", pulsaManual);
     if (!MODE_UJI) {
       Serial.printf(

@@ -1,8 +1,8 @@
 # LAYU
 
 LAYU adalah bunga matahari robotik di atas meja yang menunduk saat lampu menyala di kamar
-kosong. Alatnya memakai ESP32, sensor cahaya, sensor gerak PIR, dan satu servo. Web ini
-menampilkan bunga 3D yang mengikuti alat, serta menerima dan menyimpan data pengujian.
+kosong. Alatnya memakai ESP32, sensor cahaya, sensor gerak PIR, radar, dan satu servo.
+Web ini menampilkan bunga 3D yang mengikuti alat, serta menerima dan menyimpan data pengujian.
 
 Tanpa masuk, halaman berjalan dalam mode demo: satu detik mewakili satu menit, semua
 dihitung di browser, dan grafiknya memakai data contoh. Aturan geraknya ada di
@@ -42,14 +42,30 @@ Kodenya ada di `alat/layu`. Sambungan kabel dan pengaturan papan tertulis di bag
    web, dan kunci. `KUNCI_ALAT` harus sama dengan di web.
 2. Unggah `layu.ino` dengan `MODE_UJI` bernilai `true`. Satu menit menjadi 3 detik dan tidak
    ada data yang dikirim.
-3. Lihat Serial Monitor (115200), lalu sesuaikan `BATAS_NYALA`, `BATAS_MATI`, `PULSA_TEGAK`,
+3. Atur radar lewat aplikasi HLKRadarTool: jarak paling jauh sebesar kamar, dan jeda tanpa
+   orang 1 detik. Jarak yang terlalu jauh membuat kamar sebelah ikut terbaca.
+4. Lihat Serial Monitor (115200), lalu sesuaikan `BATAS_NYALA`, `BATAS_MATI`, `PULSA_TEGAK`,
    dan `PULSA_LAYU`.
-4. Isi tabel `periode`, ubah `MODE_UJI` menjadi `false`, lalu unggah lagi. Kiriman yang
+5. Isi tabel `periode`, ubah `MODE_UJI` menjadi `false`, lalu unggah lagi. Kiriman yang
    berhasil tampil sebagai `Kirim 1 bacaan: 200`.
 
 Alat mencatat setiap 30 detik dan setiap ada perubahan. Tanpa WiFi, bacaan ditahan sekitar 24
 jam selama alat tetap menyala. Pada fase `diam` bunga tidak bergerak. Tanpa periode, bunga
 bergerak seperti pada fase `aktif`.
+
+### Uji sensor
+
+Dalam `MODE_UJI`, ketik `s` di Serial Monitor. Ada 1 menit untuk bersiap, lalu PIR dan radar
+dicatat bersamaan selama 15 menit dengan waktu sebenarnya:
+
+```
+SESI SELESAI
+  PIR: terdeteksi 12 dtk, terlama kosong 655 dtk
+  PIR dan radar: terdeteksi 900 dtk, terlama kosong 3 dtk
+```
+
+- Sesi dengan orang di kamar keliru jika terlama kosong 600 detik atau lebih.
+- Sesi kamar kosong keliru jika terdeteksi lebih dari 0 detik.
 
 ## Kiriman ESP32
 
@@ -64,7 +80,7 @@ bergerak seperti pada fase `aktif`.
 ```
 
 - `waktu` dalam detik Unix, paling lama 5 menit di depan jam server.
-- `detik_kosong` adalah lama sejak gerakan terakhir.
+- `detik_kosong` adalah lama sejak orang terakhir terdeteksi oleh PIR atau radar.
 - `sudut` dari 0 (tegak) sampai 100 (layu).
 - Satu kiriman memuat 1 sampai 200 bacaan. Bacaan dengan `waktu` yang sama ditimpa, jadi
   data yang tertahan aman dikirim ulang.
@@ -80,11 +96,13 @@ Alat digilir ke beberapa kamar. Kamar dan fase setiap bacaan ditentukan dari tab
 
 ```sql
 insert into periode (kamar, fase, mulai, selesai) values
-  ('A', 'diam',  '2027-01-04 12:00+07', '2027-01-07 12:00+07'),
-  ('A', 'aktif', '2027-01-07 12:00+07', '2027-01-10 12:00+07');
+  ('A', 'diam',  '2027-01-09 12:00+07', '2027-01-11 12:00+07'),
+  ('A', 'aktif', '2027-01-11 12:00+07', '2027-01-13 12:00+07'),
+  ('A', 'diam',  '2027-01-13 12:00+07', '2027-01-15 12:00+07'),
+  ('A', 'aktif', '2027-01-15 12:00+07', '2027-01-17 12:00+07');
 
 insert into jam_tidur (malam, kamar, pukul) values
-  ('2027-01-04', 'A', '2027-01-05 00:15+07');
+  ('2027-01-09', 'A', '2027-01-10 00:15+07');
 ```
 
 `malam` memakai tanggal saat pukul 18.00, walaupun jam tidurnya lewat tengah malam.
