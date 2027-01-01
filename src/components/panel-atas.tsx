@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useGerakMinimal } from "@/lib/use-gerak-minimal";
 import { Bunga } from "./bunga/bunga";
+import { JendelaKamar } from "./jendela-kamar";
 import { KalimatStatus } from "./kalimat-status";
 import { SkalaKosong } from "./skala-kosong";
 
@@ -41,12 +42,17 @@ export function PanelAtas({
       >
         <div className="absolute inset-x-0 top-(--tepi-meja) bottom-0 bg-meja" />
       </div>
+      <JendelaKamar />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 -z-10 h-6 bg-bibir-meja transition-colors duration-500 group-data-[lampu=false]/kamar:bg-malam"
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:absolute lg:inset-x-0 lg:top-0">
         {kepala}
       </div>
       <div className="mx-auto max-w-7xl px-5 pb-7 sm:px-8 lg:flex lg:min-h-(--tinggi) lg:items-center lg:pt-16 lg:pb-[calc(var(--tinggi)*0.25)]">
-        <div className="relative z-10 max-lg:mt-[calc(var(--tinggi)-0.5rem)] lg:max-w-[46%]">
+        <div className="relative z-10 gulir-menjauh max-lg:mt-[calc(var(--tinggi)-0.5rem)] lg:max-w-[46%]">
           <KalimatStatus teks={utama} />
           <ul className="mt-3 min-h-[2lh] text-lg leading-snug font-medium lg:mt-6 lg:min-h-[3lh] lg:text-xl">
             {rincian.map((baris) => (
@@ -61,7 +67,7 @@ export function PanelAtas({
         aria-hidden
         className="absolute top-0 left-(--lampu-x) h-(--atas) w-0.5 -translate-x-1/2 bg-karamel"
       />
-      <div className="absolute top-(--atas) right-0 left-[4%] h-(--tinggi) lg:left-[10%]">
+      <div className="absolute inset-x-0 top-(--atas) h-(--tinggi)">
         <Bunga
           sudut={gerakMinimal ? sudutAkhir : sudut}
           lampu={lampu}

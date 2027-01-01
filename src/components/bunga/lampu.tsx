@@ -12,8 +12,8 @@ import { kapLampu } from "./geometri";
 import { WARNA } from "./ukuran";
 
 const TALI = 34;
-// Di sisi bunga menunduk, dan cukup tinggi supaya kepalanya lewat di bawah lampu.
-const LETAK = [7.4, 23.4 + TALI, -2] as const;
+// Di seberang arah menunduk, jadi bayangan bunga jatuh ke sisi meja yang lapang.
+const LETAK = [-7.4, 23.4 + TALI, -2] as const;
 const REDUP = {
   langit: 1.1,
   utama: 0.5,
@@ -66,11 +66,11 @@ export function Lampu({ menyala, gerakMinimal }: Props) {
       <hemisphereLight ref={langit} args={["#fff6e0", "#b89b6e"]} />
       <directionalLight
         ref={utama}
-        position={[12, 50, 20]}
+        position={[-14, 50, 20]}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-34}
-        shadow-camera-right={22}
+        shadow-camera-right={26}
         shadow-camera-top={26}
         shadow-camera-bottom={-22}
         shadow-camera-far={90}
@@ -78,7 +78,7 @@ export function Lampu({ menyala, gerakMinimal }: Props) {
         shadow-normalBias={0.18}
         shadow-radius={5}
       />
-      <directionalLight ref={samping} position={[-24, 12, 40]} />
+      <directionalLight ref={samping} position={[24, 12, 40]} />
       <group ref={gantungan} position={LETAK}>
         <group position-y={-TALI}>
           <mesh geometry={kapLampu}>

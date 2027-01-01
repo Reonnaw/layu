@@ -32,6 +32,8 @@ export const WARNA = {
   pir: "#ffffff",
   sensorCahaya: "#f08a72",
   kabel: "#1d1815",
+  halaman: "#fff3d6",
+  kopi: "#4a2412",
   lampu: "#f2913d",
   tali: "#8a4b12",
   kering: "#a87d45",

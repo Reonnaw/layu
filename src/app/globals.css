@@ -14,6 +14,8 @@
   --color-meja: #f7d79c;
   --color-dinding-malam: #4a3327;
   --color-meja-malam: #38251b;
+  --color-bibir-meja: #e3b672;
+  --color-malam: #24160f;
 
   --radius-kontrol: 14px;
 
@@ -97,20 +99,78 @@
   background: radial-gradient(currentColor 1px, transparent 1.4px) 0 0 / 5px 5px;
 }
 
+/* Gerak yang mengikuti guliran. Peramban yang belum mendukungnya menampilkan keadaan
+   biasa, dan aturan gerak minimal di atas mematikannya. */
+@keyframes menjauh {
+  to {
+    transform: translateY(-5rem);
+    opacity: 0;
+  }
+}
+@keyframes tertinggal {
+  to {
+    transform: translateY(4.5rem);
+  }
+}
+@keyframes tampak {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes terbit {
+  from {
+    transform: translateY(var(--dari, 100%)) rotate(var(--putar, 0deg));
+  }
+}
+
+@utility gulir-menjauh {
+  @supports (animation-timeline: scroll()) {
+    @variant lg {
+      animation: menjauh linear both;
+      animation-timeline: scroll(root);
+      animation-range: 25svh 80svh;
+    }
+  }
+}
+
+@utility gulir-tertinggal {
+  @supports (animation-timeline: scroll()) {
+    animation: tertinggal linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 100svh;
+  }
+}
+
+@utility gulir-malam {
+  @supports (animation-timeline: scroll()) {
+    animation: tampak linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 70svh;
+  }
+}
+
+@utility gulir-bulan {
+  @supports (animation-timeline: scroll()) {
+    animation: terbit linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 80svh;
+  }
+}
+
 /* Lingkaran cahaya berpusat di lampu 3D. Letaknya mengikuti tinggi adegan karena
    kamera memakai sudut pandang vertikal yang tetap. */
 @utility kamar {
   --tinggi: 47svh;
   --atas: 3.5rem;
-  --pusat: 52%;
-  --lampu-x: calc(var(--pusat) + 0.235 * var(--tinggi));
+  --pusat: 54%;
+  --lampu-x: calc(var(--pusat) - 0.235 * var(--tinggi));
   --lampu-y: calc(var(--atas) + 0.149 * var(--tinggi));
   --tepi-meja: calc(var(--atas) + 0.75 * var(--tinggi));
 
   @variant lg {
     --tinggi: max(42rem, 97svh);
     --atas: 0rem;
-    --pusat: 55%;
+    --pusat: 67%;
   }
 }
 

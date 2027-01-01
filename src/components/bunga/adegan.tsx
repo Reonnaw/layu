@@ -1,7 +1,8 @@
 import { OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
-import { MathUtils, NeutralToneMapping } from "three";
-import { kabel, pot, tutup } from "./geometri";
+import { Canvas, useThree } from "@react-three/fiber";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type Group, MathUtils, NeutralToneMapping } from "three";
+import { cangkir, kabel, pot, tutup } from "./geometri";
 import { Lampu } from "./lampu";
 import { Tanaman } from "./tanaman";
 import { ARAH_HADAP, TINGGI_TUTUP, UKURAN, WARNA } from "./ukuran";
@@ -13,7 +14,7 @@ const KAMERA = [0, 33, 81.6] as const;
 const SUDUT_PANDANG = 21.6;
 const KETINGGIAN = 1.33;
 // Ke satu sisi lebih sempit, karena kabelnya akan tampak melewati tepi meja.
-const PUTAR = { kiri: -0.6, kanan: 0.2 };
+const PUTAR = { kiri: -0.6, kanan: 0.2, gulir: -0.25 };
 // Bayangan berhenti di garis meja, tidak naik ke dinding.
 const TEPI_MEJA = -13;
 
@@ -87,6 +88,90 @@ function Kabel() {
   );
 }
 
+const BUKU = [
+  { warna: WARNA.tali, ukuran: [6.4, 0.95, 4.6], putar: 0.12 },
+  { warna: WARNA.lampu, ukuran: [5.9, 0.7, 4.3], putar: -0.1 },
+  { warna: WARNA.pangkalTua, ukuran: [5.2, 0.85, 3.9], putar: 0.2 },
+] as const;
+
+function Barang() {
+  const alas = BUKU.map((_, i) =>
+    BUKU.slice(0, i).reduce((tinggi, { ukuran }) => tinggi + ukuran[1], 0),
+  );
+  const puncak = alas[BUKU.length - 1] + BUKU[BUKU.length - 1].ukuran[1];
+  return (
+    <group position={[13, 0, -4.5]}>
+      {BUKU.map(({ warna, ukuran: [lebar, tebal, dalam], putar }, i) => (
+        <group key={warna} position-y={alas[i] + tebal / 2} rotation-y={putar}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[lebar, tebal, dalam]} />
+            <meshStandardMaterial color={warna} roughness={0.8} />
+          </mesh>
+          {/* Lembar kertasnya menyembul sedikit di sisi yang menghadap pembaca. */}
+          <mesh position={[0.06, 0, 0.03]} receiveShadow>
+            <boxGeometry args={[lebar - 0.02, tebal - 0.24, dalam]} />
+            <meshStandardMaterial color={WARNA.halaman} roughness={1} />
+          </mesh>
+        </group>
+      ))}
+      <group position={[-0.3, puncak, 0.1]} rotation-y={-0.5}>
+        <mesh geometry={cangkir} castShadow receiveShadow>
+          <meshStandardMaterial color={WARNA.pot} roughness={0.4} />
+        </mesh>
+        <mesh position-y={2.2} rotation-x={-Math.PI / 2}>
+          <circleGeometry args={[1.34, 32]} />
+          <meshStandardMaterial color={WARNA.kopi} roughness={0.3} />
+        </mesh>
+        <mesh position={[1.55, 1.4, 0]} castShadow>
+          <torusGeometry args={[0.66, 0.16, 12, 32]} />
+          <meshStandardMaterial color={WARNA.pot} roughness={0.4} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+// Letak bunga di layar diatur --pusat di globals.css, sama dengan latar di belakangnya.
+function Bingkai() {
+  const { camera, gl, size, invalidate } = useThree();
+  useLayoutEffect(() => {
+    const pusat = parseFloat(
+      getComputedStyle(gl.domElement).getPropertyValue("--pusat"),
+    );
+    if (!("setViewOffset" in camera)) return;
+    const { width, height } = size;
+    const geser = (0.5 - pusat / 100) * width;
+    camera.setViewOffset(width, height, geser, 0, width, height);
+    invalidate();
+  }, [camera, gl, size, invalidate]);
+  return null;
+}
+
+// Seluruh meja berputar sedikit saat halaman digulir, jadi alatnya terlihat dari sisi lain.
+function Putaran({
+  gerakMinimal,
+  children,
+}: {
+  gerakMinimal: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<Group>(null);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const putar = () => {
+      const maju = gerakMinimal ? 0 : Math.min(1, scrollY / innerHeight);
+      const sudut = maju * PUTAR.gulir;
+      if (!ref.current || ref.current.rotation.y === sudut) return;
+      ref.current.rotation.y = sudut;
+      invalidate();
+    };
+    putar();
+    addEventListener("scroll", putar, { passive: true });
+    return () => removeEventListener("scroll", putar);
+  }, [gerakMinimal, invalidate]);
+  return <group ref={ref}>{children}</group>;
+}
+
 type Props = { sudut: number; lampu: boolean; gerakMinimal: boolean };
 
 export default function Adegan({ sudut, lampu, gerakMinimal }: Props) {
@@ -102,12 +187,16 @@ export default function Adegan({ sudut, lampu, gerakMinimal }: Props) {
         <planeGeometry args={[90, 90]} />
         <shadowMaterial color={WARNA.biji} opacity={0.32} />
       </mesh>
-      <Lampu menyala={lampu} gerakMinimal={gerakMinimal} />
-      <Kabel />
-      <group rotation-y={ARAH_HADAP}>
-        <Dudukan />
-        <Tanaman sudut={sudut} lampu={lampu} gerakMinimal={gerakMinimal} />
-      </group>
+      <Bingkai />
+      <Putaran gerakMinimal={gerakMinimal}>
+        <Lampu menyala={lampu} gerakMinimal={gerakMinimal} />
+        <Kabel />
+        <Barang />
+        <group rotation-y={ARAH_HADAP}>
+          <Dudukan />
+          <Tanaman sudut={sudut} lampu={lampu} gerakMinimal={gerakMinimal} />
+        </group>
+      </Putaran>
       <OrbitControls
         target={PUSAT}
         enableZoom={false}

@@ -173,6 +173,20 @@ export const kabel = new TubeGeometry(
   10,
 );
 
+export const cangkir = new LatheGeometry(
+  titikProfil([
+    [0, 0],
+    [1.05, 0],
+    [1.25, 0.12],
+    [1.45, 1.2],
+    [1.5, 2.6],
+    [1.44, 2.66],
+    [1.36, 2.6],
+    [1.3, 1.2],
+  ]),
+  48,
+);
+
 const lengkungKap = new SplineCurve(
   titikProfil([
     [3.6, 0],
