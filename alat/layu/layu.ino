@@ -14,14 +14,22 @@
 
   Persiapan Arduino IDE
     Board   : "ESP32 Dev Module" (paket "esp32" by Espressif Systems, versi 4.0.0 ke atas)
-    Library : tidak ada tambahan
+    Library : "WiFiManager" by tzapu dan "PubSubClient" by Nick O'Leary
     Serial Monitor: 115200 baud, Newline
     Isi rahasia.h dulu. Contohnya ada di rahasia.contoh.h.
+
+  Mengganti WiFi
+    Tahan tombol BOOT di ESP32 selama 3 detik, atau nyalakan alat di tempat tanpa WiFi yang
+    dikenal. Sambungkan HP ke WiFi "LAYU" dengan SANDI_PORTAL, buka http://192.168.4.1, lalu
+    pilih WiFi baru. Halaman ini tertutup sendiri setelah 3 menit tidak dipakai.
 */
 
 #include <HTTPClient.h>
+#include <NetworkClientSecure.h>
 #include <Preferences.h>
+#include <PubSubClient.h>
 #include <WiFi.h>
+#include <WiFiManager.h>
 
 #include "aturan.h"
 #include "rahasia.h"
@@ -32,8 +40,8 @@
 
 // ===================== 1. SESUAIKAN DENGAN ALAT =====================
 
-// true: 1 menit menjadi 3 detik dan tidak ada data yang dikirim. Dipakai untuk menyetel
-// alat dan untuk presentasi. Harus false selama uji lapangan.
+// true: 1 menit menjadi 3 detik dan data tidak direkam, tetapi tetap tampil langsung di web.
+// Dipakai untuk menyetel alat dan untuk presentasi. Harus false selama uji lapangan.
 const bool MODE_UJI = true;
 
 // Lihat angka "cahaya" di Serial Monitor saat lampu menyala dan mati pada malam hari,
@@ -59,6 +67,7 @@ const uint8_t PIN_CAHAYA = 34;  // harus GPIO 32 sampai 39, pin lain terganggu W
 const uint8_t PIN_GERAK = 27;
 const uint8_t PIN_RADAR = 26;
 const uint8_t PIN_SERVO = 18;
+const uint8_t PIN_TOMBOL = 0;  // tombol BOOT di papan ESP32
 
 const float PERCEPATAN = MODE_UJI ? 20 : 1;
 const float LAJU_SERVO = 20;             // derajat per detik, supaya bunga tidak tersentak
@@ -67,6 +76,8 @@ const uint32_t ABAIKAN_GERAK_MS = 5000;  // gerakan bunga sendiri tidak dianggap
 const uint32_t ABAIKAN_RADAR_MS = 8000;  // bawaan pabrik radar menahan OUT selama 5 detik
 const uint32_t SELANG_CATAT_MS = 30000;
 const uint32_t SELANG_ULANG_MS = 10000;
+const uint32_t TAHAN_TOMBOL_MS = 3000;
+const uint32_t LAMA_PORTAL_DETIK = 180;
 const time_t WAKTU_TERAWAL = 1767200400;  // 1 Januari 2026 WIB, sama dengan batas di web
 
 const int MAKS_KIRIMAN = 100;  // web menerima paling banyak 200
@@ -85,8 +96,10 @@ struct Bacaan {
 };
 
 QueueHandle_t antrean;
+QueueHandle_t terkini;  // hanya memuat bacaan terbaru, untuk tampilan langsung
 Preferences simpanan;
 volatile bool faseDiam = false;
+volatile bool mintaPortal = false;
 
 // Hasil satu sesi uji sensor, dalam milidetik.
 struct CatatanSesi {
@@ -141,9 +154,7 @@ void catat(const Bacaan& b) {
   dicatat = b;
 }
 
-bool kirim(const Bacaan* daftar, int jumlah) {
-  if (WiFi.status() != WL_CONNECTED) return false;
-
+String susunIsi(const Bacaan* daftar, int jumlah) {
   String isi = "{\"bacaan\":[";
   for (int i = 0; i < jumlah; i++) {
     const Bacaan& b = daftar[i];
@@ -155,7 +166,11 @@ bool kirim(const Bacaan* daftar, int jumlah) {
     );
     isi += satu;
   }
-  isi += "]}";
+  return isi + "]}";
+}
+
+bool kirim(const Bacaan* daftar, int jumlah) {
+  if (WiFi.status() != WL_CONNECTED) return false;
 
   HTTPClient http;
   http.useBuiltinCACertBundle();
@@ -163,7 +178,7 @@ bool kirim(const Bacaan* daftar, int jumlah) {
   http.setTimeout(15000);
   http.addHeader("content-type", "application/json");
   http.addHeader("x-layu-key", KUNCI_ALAT);
-  const int kode = http.POST(isi);
+  const int kode = http.POST(susunIsi(daftar, jumlah));
   const String balasan = kode > 0 ? http.getString() : HTTPClient::errorToString(kode);
   http.end();
   Serial.printf("Kirim %d bacaan: %d %s\n", jumlah, kode, balasan.substring(0, 200).c_str());
@@ -195,39 +210,78 @@ void tugasKirim(void*) {
   }
 }
 
+// Berjalan terpisah supaya sensor dan servo tetap bekerja selama halaman WiFi terbuka.
+void tugasJaringan(void*) {
+  static WiFiManager wm;
+  static NetworkClientSecure soket;
+  static PubSubClient mqtt(soket);
+
+  WiFi.mode(WIFI_STA);
+  configTime(0, 0, "id.pool.ntp.org", "time.google.com");
+  wm.setDebugOutput(false);
+  wm.setConnectTimeout(20);
+  wm.setConfigPortalTimeout(LAMA_PORTAL_DETIK);
+  wm.setAPCallback([](WiFiManager*) {
+    Serial.println("Halaman WiFi terbuka: sambungkan HP ke WiFi LAYU, buka http://192.168.4.1");
+  });
+  soket.useBuiltinCACertBundle();
+  mqtt.setServer("broker.emqx.io", 8883);
+
+  uint32_t cobaTerakhir = 0;
+  for (;;) {
+    if (mintaPortal || WiFi.status() != WL_CONNECTED) {
+      if (mintaPortal) wm.startConfigPortal("LAYU", SANDI_PORTAL);
+      else wm.autoConnect("LAYU", SANDI_PORTAL);
+      mintaPortal = false;
+      continue;
+    }
+    if (!mqtt.connected() && (!cobaTerakhir || millis() - cobaTerakhir >= SELANG_ULANG_MS)) {
+      const bool berhasil = mqtt.connect(KODE_ALAT);
+      cobaTerakhir = millis();
+      Serial.printf("MQTT %s (%d)\n", berhasil ? "tersambung" : "gagal", mqtt.state());
+    }
+    mqtt.loop();
+    Bacaan b;
+    // Disimpan di broker supaya web yang baru dibuka langsung mendapat keadaan terakhir.
+    if (xQueueReceive(terkini, &b, pdMS_TO_TICKS(200)) == pdTRUE && mqtt.connected()) {
+      mqtt.publish(KODE_ALAT, susunIsi(&b, 1).c_str(), true);
+    }
+  }
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_GERAK, INPUT_PULLDOWN);
   pinMode(PIN_RADAR, INPUT_PULLDOWN);
+  pinMode(PIN_TOMBOL, INPUT_PULLUP);
   ledcAttach(PIN_SERVO, 50, 16);
   tulisServo();
   lampu = bacaCahaya() > BATAS_NYALA;
 
+  terkini = xQueueCreate(1, sizeof(Bacaan));
+  bool siap = terkini && xTaskCreate(tugasJaringan, "jaringan", 12288, nullptr, 1, nullptr) == pdPASS;
+
   if (MODE_UJI) {
-    Serial.println("MODE UJI: 1 menit menjadi 3 detik, data tidak dikirim.");
-    return;
+    Serial.println("MODE UJI: 1 menit menjadi 3 detik, data tidak direkam.");
+  } else {
+    // Fase terakhir disimpan supaya bunga tetap diam jika alat menyala ulang tanpa WiFi.
+    simpanan.begin("layu");
+    faseDiam = simpanan.getBool("diam", false);
+
+    antrean = xQueueCreate(MAKS_ANTREAN, sizeof(Bacaan));
+    siap = siap && antrean && xTaskCreate(tugasKirim, "kirim", 12288, nullptr, 1, nullptr) == pdPASS;
   }
-
-  // Fase terakhir disimpan supaya bunga tetap diam jika alat menyala ulang tanpa WiFi.
-  simpanan.begin("layu");
-  faseDiam = simpanan.getBool("diam", false);
-
-  antrean = xQueueCreate(MAKS_ANTREAN, sizeof(Bacaan));
-  if (!antrean || xTaskCreate(tugasKirim, "kirim", 12288, nullptr, 1, nullptr) != pdPASS) {
+  if (!siap) {
     Serial.println("Memori tidak cukup, menyala ulang.");
     delay(5000);
     ESP.restart();
   }
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.begin(WIFI_NAMA, WIFI_SANDI);
-  configTime(0, 0, "id.pool.ntp.org", "time.google.com");
 }
 
 void loop() {
   static uint32_t sebelumnya = millis(), deteksiTerakhir = millis();
   static uint32_t turunTerakhir = 0, bungaBergerak = 0;
-  static uint32_t lampuSama = 0, catatTerakhir = 0, tampilTerakhir = 0;
+  static uint32_t lampuSama = 0, catatTerakhir = 0, tampilTerakhir = 0, tombolLepas = 0;
   static bool sesiJalan = false;
   static uint32_t sesiMulai = 0;
   static CatatanSesi sesiPir, sesiGabungan;
@@ -237,6 +291,9 @@ void loop() {
   const uint32_t selangMs = kini - sebelumnya;
   const float selang = selangMs / 1000.0f;
   sebelumnya = kini;
+
+  if (digitalRead(PIN_TOMBOL)) tombolLepas = kini;
+  else if (kini - tombolLepas >= TAHAN_TOMBOL_MS) mintaPortal = true;
 
   const bool terang = cahaya > (lampu ? BATAS_MATI : BATAS_NYALA);
   if (terang == lampu) {
@@ -298,6 +355,7 @@ void loop() {
 
   if (kini - tampilTerakhir >= 1000) {
     tampilTerakhir = kini;
+    if (b.waktu >= WAKTU_TERAWAL) xQueueOverwrite(terkini, &b);
     Serial.printf(
       "cahaya %d | lampu %s | PIR %s | radar %s | kosong %lu dtk | sudut %d%s", cahaya,
       lampu ? "nyala" : "mati", pir ? "ada" : "-", radar ? "ada" : "-", (unsigned long)b.detikKosong,
@@ -305,12 +363,11 @@ void loop() {
     );
     if (sesiJalan) Serial.printf(" | sesi %ld dtk", (long)sesiMs / 1000);
     if (pulsaManual) Serial.printf(" | servo disetel %d", pulsaManual);
-    if (!MODE_UJI) {
-      Serial.printf(
-        " | WiFi %s | jam %s | antrean %u", WiFi.status() == WL_CONNECTED ? "tersambung" : "putus",
-        b.waktu >= WAKTU_TERAWAL ? "siap" : "belum", (unsigned)uxQueueMessagesWaiting(antrean)
-      );
-    }
+    Serial.printf(
+      " | WiFi %s | jam %s", WiFi.status() == WL_CONNECTED ? "tersambung" : "putus",
+      b.waktu >= WAKTU_TERAWAL ? "siap" : "belum"
+    );
+    if (!MODE_UJI) Serial.printf(" | antrean %u", (unsigned)uxQueueMessagesWaiting(antrean));
     Serial.println();
   }
 }

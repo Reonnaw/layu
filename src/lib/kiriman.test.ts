@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { periksaKiriman } from "./kiriman";
+import { bacaPesan, periksaKiriman } from "./kiriman";
 import { kunciCocok } from "./kunci";
 
 const SEKARANG = Date.parse("2026-12-26T21:14:00+07:00") / 1000;
@@ -36,6 +36,17 @@ test("jumlah bacaan dibatasi 1 sampai 200", () => {
   expect(periksaKiriman(isi(201), SEKARANG)).toHaveProperty("pesan");
   expect(periksaKiriman(isi(0), SEKARANG)).toHaveProperty("pesan");
   expect(periksaKiriman(null, SEKARANG)).toHaveProperty("pesan");
+});
+
+test("pesan dari broker publik yang rusak atau palsu diabaikan", () => {
+  const pesan = (ubahan: object) =>
+    bacaPesan(
+      JSON.stringify({ bacaan: [{ ...contoh, ...ubahan }] }),
+      SEKARANG,
+    );
+  expect(pesan({})).toEqual(contoh);
+  expect(pesan({ sudut: 999 })).toBeNull();
+  expect(bacaPesan("bukan json", SEKARANG)).toBeNull();
 });
 
 test("kunci yang belum diisi menolak semua masukan", () => {

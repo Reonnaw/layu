@@ -63,3 +63,13 @@ export function periksaKiriman(
   }
   return { bacaan: daftar };
 }
+
+// Siapa pun bisa mengirim ke broker publik, jadi isinya diperiksa sebelum ditampilkan.
+export function bacaPesan(teks: string, sekarang: number): Bacaan | null {
+  try {
+    const hasil = periksaKiriman(JSON.parse(teks), sekarang);
+    return "bacaan" in hasil ? (hasil.bacaan.at(-1) ?? null) : null;
+  } catch {
+    return null;
+  }
+}

@@ -1,13 +1,31 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { FormMasuk } from "./form-masuk";
 import { Kepala } from "./kepala";
 import { TampilanAlat } from "./tampilan-alat";
 import { TampilanDemo } from "./tampilan-demo";
 import { tombolPanel } from "./tombol";
 
+const TampilanLangsung = dynamic(() => import("./tampilan-langsung"), {
+  ssr: false,
+});
+
+// Kode ditulis setelah # supaya tidak ikut terkirim ke server web.
+const kodeDiAlamat = () => location.hash.match(/^#alat=(\w+)$/)?.[1] ?? null;
+
+function saatAlamatBerubah(berubah: () => void) {
+  addEventListener("hashchange", berubah);
+  return () => removeEventListener("hashchange", berubah);
+}
+
 export function Layar() {
+  const kode = useSyncExternalStore(
+    saatAlamatBerubah,
+    kodeDiAlamat,
+    () => null,
+  );
   const [masuk, setMasuk] = useState(false);
   const [demo, setDemo] = useState(true);
   const [gagalKeluar, setGagalKeluar] = useState(false);
@@ -27,6 +45,8 @@ export function Layar() {
       setGagalKeluar(true);
     }
   }
+
+  if (kode) return <TampilanLangsung key={kode} kode={kode} />;
 
   if (!masuk) {
     return (

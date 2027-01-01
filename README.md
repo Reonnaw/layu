@@ -23,6 +23,20 @@ pnpm dev
 Halaman terbuka di http://localhost:3000. Pemeriksaan kode: `pnpm test`, `pnpm lint`, dan
 `pnpm build`.
 
+## Tampilan langsung
+
+Alat mengirim keadaannya setiap detik ke broker publik `broker.emqx.io`, dan browser membacanya
+langsung dari sana. Supabase dan variabel lingkungan tidak diperlukan. Buka web dengan kode dari
+`rahasia.h`:
+
+```
+http://localhost:3000/#alat=KODE_ALAT
+```
+
+Broker hanya menyimpan keadaan terakhir. Riwayat tetap dikirim ke `/api/data`. Broker ini
+terbuka untuk umum, jadi bagikan kodenya hanya kepada orang yang boleh tahu kapan kamar kosong,
+dan jangan memakai tampilan ini sebagai data penelitian.
+
 ## Variabel lingkungan
 
 | Nama                  | Isi                                               |
@@ -38,10 +52,11 @@ Halaman terbuka di http://localhost:3000. Pemeriksaan kode: `pnpm test`, `pnpm l
 Kodenya ada di `alat/layu`. Sambungan kabel dan pengaturan papan tertulis di bagian atas
 `layu.ino`.
 
-1. Salin `alat/layu/rahasia.contoh.h` menjadi `alat/layu/rahasia.h`, lalu isi WiFi, alamat
-   web, dan kunci. `KUNCI_ALAT` harus sama dengan di web.
-2. Unggah `layu.ino` dengan `MODE_UJI` bernilai `true`. Satu menit menjadi 3 detik dan tidak
-   ada data yang dikirim.
+1. Salin `alat/layu/rahasia.contoh.h` menjadi `alat/layu/rahasia.h`, lalu isi sandi
+   portal, kode alat, alamat web, dan kunci. `KUNCI_ALAT` harus sama dengan di web.
+   Pasang library `WiFiManager` (tzapu) dan `PubSubClient` (Nick O'Leary) di Library Manager.
+2. Unggah `layu.ino` dengan `MODE_UJI` bernilai `true`. Satu menit menjadi 3 detik. Data
+   tidak direkam, tetapi tetap muncul di tampilan langsung.
 3. Atur radar lewat aplikasi HLKRadarTool: jarak paling jauh sebesar kamar, dan jeda tanpa
    orang 1 detik. Jarak yang terlalu jauh membuat kamar sebelah ikut terbaca.
 4. Lihat Serial Monitor (115200), lalu sesuaikan `BATAS_NYALA`, `BATAS_MATI`, `PULSA_TEGAK`,
@@ -52,6 +67,17 @@ Kodenya ada di `alat/layu`. Sambungan kabel dan pengaturan papan tertulis di bag
 Alat mencatat setiap 30 detik dan setiap ada perubahan. Tanpa WiFi, bacaan ditahan sekitar 24
 jam selama alat tetap menyala. Pada fase `diam` bunga tidak bergerak. Tanpa periode, bunga
 bergerak seperti pada fase `aktif`.
+
+### Mengganti WiFi
+
+WiFi tidak ditulis di kode. Halaman pengaturannya terbuka sendiri jika WiFi yang tersimpan tidak
+ditemukan, atau jika tombol BOOT di ESP32 ditahan 3 detik.
+
+1. Sambungkan HP ke WiFi `LAYU` dengan `SANDI_PORTAL`.
+2. Buka http://192.168.4.1, pilih Configure WiFi, lalu isi WiFi baru.
+
+WiFi harus 2,4 GHz dan tidak memakai halaman login. Halaman tertutup setelah 3 menit tidak
+dipakai, lalu alat mencoba lagi WiFi yang tersimpan. Sensor dan bunga tetap bekerja selama itu.
 
 ### Uji sensor
 
