@@ -20,6 +20,18 @@ function terlama(potongan: Potongan[], mulai: number): Keadaan | null {
   return urut[0]?.[0] ?? null;
 }
 
+// Lama lampu menyala di kamar kosong sampai waktu tertentu.
+export const menitKosong = (potongan: Potongan[], sampai: number) =>
+  Math.floor(
+    potongan
+      .filter(({ keadaan }) => keadaan === "kosong")
+      .reduce(
+        (jumlah, { mulai, selesai }) =>
+          jumlah + Math.max(0, Math.min(selesai, sampai) - mulai),
+        0,
+      ) / 60,
+  );
+
 // Satu lantai adalah satu jam, dan tiap jendela memakai keadaan yang paling lama di dalamnya.
 export function susunLantai(potongan: Potongan[]): Lantai[] {
   const mulai = potongan[0].mulai;

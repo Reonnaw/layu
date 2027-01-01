@@ -32,31 +32,32 @@ export function TampilanAlat({ kepala, sesiHabis }: Props) {
         detikKosong={status?.bacaan?.detik_kosong ?? 0}
       />
       {status && <MalamIni malam={status.malamIni} />}
-      <div className="mx-auto max-w-7xl space-y-20 px-5 py-16 sm:px-8 sm:py-24 lg:space-y-28">
-        <PerMalam kamar={kamar} gantiKamar={setKamar} riwayat={riwayat} />
-        <section aria-labelledby="judul-unduh">
-          <h2 id="judul-unduh" className="text-xl font-semibold">
-            Unduh data CSV
-          </h2>
-          <p className="mt-2 flex flex-wrap gap-x-6 font-medium text-karamel">
-            <a
-              href={`/api/csv?kamar=${kamar}`}
-              download
-              className="py-2 underline decoration-2 underline-offset-4 hover:text-biji"
-            >
-              Kamar {kamar} saja
-            </a>
-            <a
-              href="/api/csv?kamar=semua"
-              download
-              className="py-2 underline decoration-2 underline-offset-4 hover:text-biji"
-            >
-              Semua kamar
-            </a>
-          </p>
-        </section>
-        <CaraMembaca />
-      </div>
+      <PerMalam kamar={kamar} gantiKamar={setKamar} riwayat={riwayat} />
+      <section
+        aria-labelledby="judul-unduh"
+        className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 sm:pt-24"
+      >
+        <h2 id="judul-unduh" className="text-xl font-semibold">
+          Unduh data CSV
+        </h2>
+        <p className="mt-2 flex flex-wrap gap-x-6 font-medium text-karamel">
+          <a
+            href={`/api/csv?kamar=${kamar}`}
+            download
+            className="py-2 underline decoration-2 underline-offset-4 hover:text-biji"
+          >
+            Kamar {kamar} saja
+          </a>
+          <a
+            href="/api/csv?kamar=semua"
+            download
+            className="py-2 underline decoration-2 underline-offset-4 hover:text-biji"
+          >
+            Semua kamar
+          </a>
+        </p>
+      </section>
+      <CaraMembaca />
     </>
   );
 }

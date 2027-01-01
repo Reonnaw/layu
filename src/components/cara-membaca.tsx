@@ -46,7 +46,10 @@ function Baris({ Gambar, pokok, uraian }: (typeof ISI)[number]) {
 
 export function CaraMembaca() {
   return (
-    <section aria-labelledby="judul-cara">
+    <section
+      aria-labelledby="judul-cara"
+      className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24"
+    >
       <h2 id="judul-cara" className="mb-6 text-xl font-semibold">
         Cara membaca data ini
       </h2>

@@ -131,30 +131,32 @@ export function PerMalam({ kamar, gantiKamar, riwayat, contoh }: Props) {
   return (
     <section
       aria-labelledby="judul-per-malam"
-      className="grid gap-x-12 gap-y-8 lg:grid-cols-[4fr_8fr]"
+      className="relative z-10 -mt-12 rounded-t-[3rem] bg-dinding"
     >
-      <div>
-        <h2 id="judul-per-malam" className="text-xl font-semibold">
-          Per malam
-        </h2>
-        {contoh && <TandaContoh />}
-        <p className="mt-6 mb-7 max-w-[14ch] font-judul text-3xl leading-[1.12] font-medium sm:text-4xl">
-          Menit lampu menyala saat kamar kosong
-        </p>
-        <PilihKamar kamar={kamar} gantiKamar={gantiKamar} />
-        <ul className="mt-7 space-y-2">
-          <li className="flex items-center gap-2.5">
-            <span aria-hidden className={`${TANDA_FASE} bg-cokelat`} />
-            Fase diam, bunga sengaja tidak bergerak.
-          </li>
-          <li className="flex items-center gap-2.5">
-            <span aria-hidden className={`${TANDA_FASE} bg-kelopak`} />
-            Fase aktif, bunga menunduk.
-          </li>
-        </ul>
-      </div>
-      <div className="min-w-0 rounded-3xl bg-butter px-4 py-6 sm:p-8">
-        <Isi riwayat={riwayat} />
+      <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[4fr_8fr] lg:items-center">
+        <div>
+          <h2 id="judul-per-malam" className="text-xl font-semibold">
+            Per malam
+          </h2>
+          {contoh && <TandaContoh />}
+          <p className="mt-6 mb-7 max-w-[14ch] font-judul text-3xl leading-[1.12] font-medium sm:text-4xl lg:text-5xl">
+            Menit lampu menyala saat kamar kosong
+          </p>
+          <PilihKamar kamar={kamar} gantiKamar={gantiKamar} />
+          <ul className="mt-7 space-y-2">
+            <li className="flex items-center gap-2.5">
+              <span aria-hidden className={`${TANDA_FASE} bg-cokelat`} />
+              Fase diam, bunga sengaja tidak bergerak.
+            </li>
+            <li className="flex items-center gap-2.5">
+              <span aria-hidden className={`${TANDA_FASE} bg-kelopak`} />
+              Fase aktif, bunga menunduk.
+            </li>
+          </ul>
+        </div>
+        <div className="min-w-0 rounded-3xl bg-krem px-4 py-6 sm:p-8">
+          <Isi riwayat={riwayat} />
+        </div>
       </div>
     </section>
   );

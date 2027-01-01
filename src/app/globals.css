@@ -99,6 +99,13 @@
   background: radial-gradient(currentColor 1px, transparent 1.4px) 0 0 / 5px 5px;
 }
 
+/* Bagian malam menempel di layar hanya jika muat dan pembacanya tidak mengurangi gerak. */
+@custom-variant lekat {
+  @media (min-width: 64rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 /* Gerak yang mengikuti guliran. Peramban yang belum mendukungnya menampilkan keadaan
    biasa, dan aturan gerak minimal di atas mematikannya. */
 @keyframes menjauh {

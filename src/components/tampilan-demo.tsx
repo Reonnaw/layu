@@ -57,15 +57,13 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
         </div>
       </PanelAtas>
       <MalamIni malam={MALAM_CONTOH} contoh />
-      <div className="mx-auto max-w-7xl space-y-20 px-5 py-16 sm:px-8 sm:py-24 lg:space-y-28">
-        <PerMalam
-          kamar={kamar}
-          gantiKamar={setKamar}
-          riwayat={riwayatContoh(kamar)}
-          contoh
-        />
-        <CaraMembaca />
-      </div>
+      <PerMalam
+        kamar={kamar}
+        gantiKamar={setKamar}
+        riwayat={riwayatContoh(kamar)}
+        contoh
+      />
+      <CaraMembaca />
     </>
   );
 }
