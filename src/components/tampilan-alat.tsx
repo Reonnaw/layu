@@ -5,6 +5,7 @@ import { useRiwayat, useStatus } from "@/lib/use-alat";
 import { CaraMembaca } from "./cara-membaca";
 import { MalamIni } from "./malam-ini";
 import { PanelAtas } from "./panel-atas";
+import { Penutup } from "./penutup";
 import { PerMalam } from "./per-malam";
 
 type Props = { kepala: ReactNode; sesiHabis: () => void };
@@ -58,6 +59,7 @@ export function TampilanAlat({ kepala, sesiHabis }: Props) {
         </p>
       </section>
       <CaraMembaca />
+      <Penutup />
     </>
   );
 }

@@ -129,6 +129,19 @@
     transform: translateY(var(--dari, 100%)) rotate(var(--putar, 0deg));
   }
 }
+@keyframes lintasi {
+  from {
+    transform: rotate(-78deg);
+  }
+  to {
+    transform: rotate(78deg);
+  }
+}
+@keyframes tumbuh {
+  from {
+    transform: scaleY(0.08);
+  }
+}
 
 @utility gulir-menjauh {
   @supports (animation-timeline: scroll()) {
@@ -161,6 +174,20 @@
     animation: terbit linear both;
     animation-timeline: scroll(root);
     animation-range: 0px 80svh;
+  }
+}
+
+/* Gambar SVG di dalamnya memakai jalur waktu milik bingkai terdekat. */
+@utility bingkai-gulir {
+  view-timeline: --gambar block;
+}
+
+@utility gulir-gambar-* {
+  @supports (animation-timeline: view()) {
+    animation: --value([*]) linear both;
+    animation-timeline: --gambar;
+    animation-range: entry calc(40% + var(--urutan, 0) * 5%) cover
+      calc(38% + var(--urutan, 0) * 4%);
   }
 }
 

@@ -7,6 +7,7 @@ import { useDemo } from "@/lib/use-demo";
 import { CaraMembaca } from "./cara-membaca";
 import { MalamIni } from "./malam-ini";
 import { PanelAtas } from "./panel-atas";
+import { Penutup } from "./penutup";
 import { PerMalam } from "./per-malam";
 import { tombolPanel, tombolPanelUtama } from "./tombol";
 
@@ -64,6 +65,7 @@ export function TampilanDemo({ kepala }: { kepala: ReactNode }) {
         contoh
       />
       <CaraMembaca />
+      <Penutup />
     </>
   );
 }

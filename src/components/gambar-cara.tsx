@@ -1,53 +1,76 @@
+import type { CSSProperties } from "react";
+
 const TEKS = { fill: "currentColor", fontSize: 13, fontWeight: 500 };
+const KANVAS = "w-full bingkai-gulir overflow-visible";
+
+const urutan = (nomor: number) => ({ "--urutan": nomor }) as CSSProperties;
 
 export function GambarMalam() {
   return (
-    <svg viewBox="0 0 240 110" aria-hidden className="w-full max-w-60">
+    <svg viewBox="0 0 240 120" aria-hidden className={KANVAS}>
       <path
-        d="M8 70H232"
+        d="M52 84A68 68 0 0 1 188 84"
+        fill="none"
         stroke="currentColor"
         strokeWidth="2"
-        strokeDasharray="2 7"
+        strokeDasharray="1 7"
         strokeLinecap="round"
       />
+      <g className="origin-[120px_84px] gulir-gambar-[lintasi]">
+        <circle cx="120" cy="16" r="13" className="fill-kelopak" />
+        <circle cx="116" cy="12" r="2.5" className="fill-pangkal" />
+        <circle cx="124" cy="19" r="3.5" className="fill-pangkal" />
+      </g>
       <path
-        d="M56 70C80 22 160 22 184 70Z"
-        className="fill-kelopak"
+        d="M8 84H232"
         stroke="currentColor"
         strokeWidth="2"
-        strokeLinejoin="round"
+        strokeLinecap="round"
       />
-      <path d="M56 62V78M184 62V78" stroke="currentColor" strokeWidth="2" />
-      <text x="56" y="98" textAnchor="middle" {...TEKS}>
+      <path d="M52 77V91M188 77V91" stroke="currentColor" strokeWidth="2" />
+      <text x="52" y="110" textAnchor="middle" {...TEKS}>
         18.00
       </text>
-      <text x="184" y="98" textAnchor="middle" {...TEKS}>
+      <text x="188" y="110" textAnchor="middle" {...TEKS}>
         jam tidur
       </text>
     </svg>
   );
 }
 
-const GERAKAN = [16, 30, 22, 38, 14, 28];
+const GERAKAN = [26, 48, 34, 62, 22, 44];
 
 export function GambarGerakan() {
   return (
-    <svg viewBox="0 0 240 110" aria-hidden className="w-full max-w-60">
-      <rect x="104" y="18" width="128" height="52" className="fill-meja" />
+    <svg viewBox="0 0 240 120" aria-hidden className={KANVAS}>
+      <rect
+        x="108"
+        y="18"
+        width="124"
+        height="66"
+        rx="6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeDasharray="1 7"
+        strokeLinecap="round"
+      />
       {GERAKAN.map((tinggi, i) => (
         <path
           key={i}
-          d={`M${14 + i * 15} ${70 - tinggi}V70`}
+          d={`M${16 + i * 15} ${80 - tinggi}V80`}
           stroke="currentColor"
-          strokeWidth="6"
+          strokeWidth="8"
           strokeLinecap="round"
+          className="origin-[0_84px] gulir-gambar-[tumbuh]"
+          style={urutan(i)}
         />
       ))}
-      <path d="M8 74H232" stroke="currentColor" strokeWidth="2" />
-      <text x="51" y="98" textAnchor="middle" {...TEKS}>
+      <path d="M8 84H232" stroke="currentColor" strokeWidth="2" />
+      <text x="53" y="110" textAnchor="middle" {...TEKS}>
         bergerak
       </text>
-      <text x="168" y="98" textAnchor="middle" {...TEKS}>
+      <text x="170" y="110" textAnchor="middle" {...TEKS}>
         diam, terbaca kosong
       </text>
     </svg>
@@ -59,21 +82,29 @@ const DIUJI = [9, 11, 14];
 
 export function GambarKamar() {
   return (
-    <svg viewBox="0 0 240 110" aria-hidden className="w-full max-w-60">
-      {Array.from({ length: BANYAK_KAMAR }, (_, i) => (
-        <rect
-          key={i}
-          x={10 + (i % 8) * 28}
-          y={8 + Math.floor(i / 8) * 34}
-          width="18"
-          height="26"
-          rx="3"
-          className={DIUJI.includes(i) ? "fill-kelopak" : "fill-transparent"}
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeOpacity={DIUJI.includes(i) ? 1 : 0.3}
-        />
-      ))}
+    <svg viewBox="0 0 240 120" aria-hidden className={KANVAS}>
+      {Array.from({ length: BANYAK_KAMAR }, (_, i) => {
+        const letak = {
+          x: 10 + (i % 8) * 28.5,
+          y: 6 + Math.floor(i / 8) * 38,
+          width: 20,
+          height: 30,
+          rx: 4,
+        };
+        const diuji = DIUJI.indexOf(i);
+        return (
+          <g key={i} stroke="currentColor" strokeWidth="2">
+            <rect {...letak} fill="none" strokeOpacity="0.35" />
+            {diuji >= 0 && (
+              <rect
+                {...letak}
+                className="fill-kelopak gulir-gambar-[tampak]"
+                style={urutan(diuji * 2)}
+              />
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }
