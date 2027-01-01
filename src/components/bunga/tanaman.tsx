@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
-  BufferAttribute,
   type BufferGeometry,
-  Color,
   type Group,
   type Material,
   MathUtils,
   Vector3,
 } from "three";
 import { buatBahanBulu, kering, lapisiBulu } from "./bulu";
-import { dasarKepala, kubah } from "./geometri";
+import {
+  biji,
+  dasarKepala,
+  GESER_LENGAN,
+  isiBiji,
+  lapisLengan,
+} from "./geometri";
 import { usePegas } from "./gerak";
 import { kelopak, lemaskanKelopak } from "./kelopak";
 import { lengkungTangkai, RUAS_TANGKAI, RUAS_TEMPAT_DAUN } from "./lengkung";
@@ -17,7 +21,8 @@ import { buatTabung, isiTabung } from "./tabung";
 import { ARAH_HADAP, TINGGI_SIKU, UKURAN, WARNA } from "./ukuran";
 
 const SUDUT_PENUH = 100;
-const RUAS_DAUN = 24;
+const RUAS_DAUN = 20;
+const TINGGI_JEPITAN = [4.6, 5.9];
 const POROS_TANGKAI = new Vector3(1, 0, 0);
 const POROS_DAUN = new Vector3(0, 0, 1);
 
@@ -29,49 +34,36 @@ const tangkai = buatTabung(
 );
 const daun = ([1, -1] as const).map((sisi) => ({
   sisi,
-  bentuk: buatTabung(RUAS_DAUN, UKURAN_DAUN.panjang, UKURAN_DAUN.jari),
+  bentuk: buatTabung(
+    2 * RUAS_DAUN,
+    2 * UKURAN_DAUN.panjang,
+    UKURAN_DAUN.jari,
+  ),
 }));
 
-// Lilitan tebal di bawah daun hijau kebiruan seperti kawatnya, di atasnya hijau daun.
-const warnaTangkai = new Float32Array(
-  tangkai.getAttribute("position").count * 3,
-);
-for (let i = 0; i < warnaTangkai.length / 3; i++) {
-  const ruas = Math.floor(i / (warnaTangkai.length / 3 / (RUAS_TANGKAI + 1)));
-  new Color(ruas > RUAS_TEMPAT_DAUN ? WARNA.daun : WARNA.tangkai).toArray(
-    warnaTangkai,
-    i * 3,
-  );
-}
-tangkai.setAttribute("color", new BufferAttribute(warnaTangkai, 3));
-
-const jariTangkai = (s: number) => {
-  const ruas = s * RUAS_TANGKAI;
-  const lilitan =
-    MathUtils.smoothstep(ruas, 7.5, 8.5) -
-    MathUtils.smoothstep(ruas, RUAS_TEMPAT_DAUN, RUAS_TEMPAT_DAUN + 1.5);
-  return UKURAN_TANGKAI.jari * (1 + 0.9 * lilitan);
-};
-const jariDaun = (s: number) =>
-  UKURAN_DAUN.jari * Math.sqrt(1 - Math.max(0, (s - 0.92) / 0.08) ** 2);
-
+// Daun adalah satu kawat yang keluar lewat sisi atas dan kembali lewat sisi bawah.
 function lengkungDaun(sisi: 1 | -1, layu: number) {
-  const awal = MathUtils.lerp(0.85, -0.35, layu);
-  const akhir = MathUtils.lerp(-1.4, -1.65, layu);
+  const awal = MathUtils.lerp(0.75, -0.5, layu);
+  const akhir = MathUtils.lerp(-1.15, -1.65, layu);
   const ruas = UKURAN_DAUN.panjang / RUAS_DAUN;
-  const garis = [new Vector3()];
-  for (let i = 1; i <= RUAS_DAUN; i++) {
-    const arah = MathUtils.lerp(awal, akhir, ((i - 0.5) / RUAS_DAUN) ** 0.9);
-    const { x, y } = garis[i - 1];
-    garis.push(
-      new Vector3(
-        x + Math.cos(arah) * ruas * sisi,
-        y + Math.sin(arah) * ruas,
-        0,
-      ),
-    );
+  const atas: Vector3[] = [];
+  const bawah: Vector3[] = [];
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i <= RUAS_DAUN; i++) {
+    const s = i / RUAS_DAUN;
+    const arah = MathUtils.lerp(awal, akhir, s ** 0.9);
+    if (i > 0) {
+      x += Math.cos(arah) * ruas;
+      y += Math.sin(arah) * ruas;
+    }
+    const lebar = UKURAN_DAUN.lebar * (1 - 0.5 * layu) * Math.sin(Math.PI * s);
+    const keluar = new Vector3(-Math.sin(arah) * sisi, Math.cos(arah), 0);
+    const tengah = new Vector3(x * sisi, y, 0);
+    atas.push(tengah.clone().addScaledVector(keluar, lebar));
+    if (i < RUAS_DAUN) bawah.unshift(tengah.addScaledVector(keluar, -lebar));
   }
-  return garis;
+  return [...atas, ...bawah];
 }
 
 function bentuk(derajat: number, laju: number) {
@@ -81,10 +73,15 @@ function bentuk(derajat: number, laju: number) {
     tangkai,
     garis.map(({ y, z }) => new Vector3(0, y, z)),
     POROS_TANGKAI,
-    jariTangkai,
+    () => UKURAN_TANGKAI.jari,
   );
   for (const { sisi, bentuk } of daun) {
-    isiTabung(bentuk, lengkungDaun(sisi, layu), POROS_DAUN, jariDaun);
+    isiTabung(
+      bentuk,
+      lengkungDaun(sisi, layu),
+      POROS_DAUN,
+      () => UKURAN_DAUN.jari,
+    );
   }
   const ujung = garis[RUAS_TANGKAI];
   lemaskanKelopak(
@@ -93,31 +90,36 @@ function bentuk(derajat: number, laju: number) {
     MathUtils.clamp(-laju * 0.0022, -0.35, 0.35),
   );
   kering.value = 0.85 * layu ** 1.5;
-  return { ujung, ketiak: garis[RUAS_TEMPAT_DAUN], layu };
+  return {
+    ujung,
+    ketiak: garis[RUAS_TEMPAT_DAUN],
+    rebah: garis[0].arah,
+    layu,
+  };
 }
 bentuk(SUDUT_PENUH, 0);
 
 const bahanKelopak = buatBahanBulu({
   warnaKering: WARNA.kering,
-  panjang: 0.2,
+  panjang: 0.09,
   kerapatan: 20,
-  beralur: true,
 });
-const bahanKubah = buatBahanBulu({
+const bahanBiji = buatBahanBulu({
   warna: WARNA.biji,
   warnaKering: WARNA.biji,
-  panjang: 0.13,
+  panjang: 0.08,
   kerapatan: 24,
 });
 const bahanDaun = buatBahanBulu({
   warna: WARNA.daun,
   warnaKering: WARNA.daunKering,
-  panjang: 0.16,
+  panjang: 0.1,
   kerapatan: 18,
 });
 const bahanTangkai = buatBahanBulu({
+  warna: WARNA.tangkai,
   warnaKering: WARNA.daunKering,
-  panjang: 0.07,
+  panjang: 0.05,
   kerapatan: 24,
 });
 
@@ -142,9 +144,33 @@ function Berbulu({ kulit, bahan }: { kulit: BufferGeometry; bahan: Material }) {
   );
 }
 
+function Lengan() {
+  return (
+    <>
+      {lapisLengan.map((lapis, i) => (
+        <mesh key={i} geometry={lapis} castShadow receiveShadow>
+          <meshStandardMaterial color={WARNA.lengan} roughness={0.6} />
+        </mesh>
+      ))}
+      {TINGGI_JEPITAN.map((tinggi) => (
+        <mesh
+          key={tinggi}
+          position={[GESER_LENGAN, tinggi, -0.04]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[1, 0.34, UKURAN.lengan.tebal + 0.2]} />
+          <meshStandardMaterial color={WARNA.lengan} roughness={0.6} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
 type Props = { sudut: number; lampu: boolean; gerakMinimal: boolean };
 
 export function Tanaman({ sudut, lampu, gerakMinimal }: Props) {
+  const lengan = useRef<Group>(null);
   const kepala = useRef<Group>(null);
   const wajah = useRef<Group>(null);
   const ketiakDaun = useRef<Group>(null);
@@ -154,8 +180,15 @@ export function Tanaman({ sudut, lampu, gerakMinimal }: Props) {
     sudut,
     { awal: SUDUT_PENUH, gerakMinimal },
     (derajat, laju) => {
-      if (!kepala.current || !wajah.current || !ketiakDaun.current) return;
-      const { ujung, ketiak, layu } = bentuk(derajat, laju);
+      if (
+        !lengan.current ||
+        !kepala.current ||
+        !wajah.current ||
+        !ketiakDaun.current
+      )
+        return;
+      const { ujung, ketiak, rebah, layu } = bentuk(derajat, laju);
+      lengan.current.rotation.x = rebah;
       kepala.current.position.set(0, ujung.y, ujung.z);
       kepala.current.rotation.x = ujung.arah;
       // Saat segar wajahnya menoleh ke pembaca, saat layu ikut jatuh bersama tangkai.
@@ -170,6 +203,9 @@ export function Tanaman({ sudut, lampu, gerakMinimal }: Props) {
 
   return (
     <group position-y={TINGGI_SIKU}>
+      <group ref={lengan}>
+        <Lengan />
+      </group>
       <Berbulu kulit={tangkai} bahan={bahanTangkai} />
       <group ref={ketiakDaun}>
         {daun.map(({ sisi, bentuk }) => (
@@ -180,7 +216,10 @@ export function Tanaman({ sudut, lampu, gerakMinimal }: Props) {
         <group ref={wajah} position-z={0.35}>
           <Berbulu kulit={dasarKepala} bahan={bahanDaun} />
           <Berbulu kulit={kelopak} bahan={bahanKelopak} />
-          <Berbulu kulit={kubah} bahan={bahanKubah} />
+          <Berbulu kulit={biji} bahan={bahanBiji} />
+          <mesh geometry={isiBiji}>
+            <meshStandardMaterial color={WARNA.biji} roughness={1} />
+          </mesh>
         </group>
       </group>
     </group>

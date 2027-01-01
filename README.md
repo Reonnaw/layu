@@ -6,7 +6,7 @@ Web ini menampilkan bunga 3D yang mengikuti alat, serta menerima dan menyimpan d
 
 Tanpa masuk, halaman berjalan dalam mode demo: satu detik mewakili satu menit, semua
 dihitung di browser, dan grafiknya memakai data contoh. Aturan geraknya ada di
-`src/lib/aturan.ts` dan angkanya harus sama dengan `alat/layu/aturan.h`. Ukuran pot, tiang, dan
+`src/lib/aturan.ts` dan angkanya harus sama dengan `alat/layu/aturan.h`. Ukuran pot, lengan, dan
 tangkai ada di `src/components/bunga/ukuran.ts`.
 
 ## Menjalankan

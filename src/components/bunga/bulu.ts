@@ -5,7 +5,7 @@ import {
   MeshStandardMaterial,
 } from "three";
 
-const LAPIS = 18;
+const LAPIS = 12;
 
 // Dipakai bersama supaya semua bagian mengering pada saat yang sama.
 export const kering = { value: 0 };
@@ -22,15 +22,12 @@ export function lapisiBulu(kulit: BufferGeometry) {
 
 const VERTEX_DEKLARASI = `#include <common>
 uniform float uPanjang;
-attribute float lintang;
 varying vec2 vBulu;
-varying float vTinggi;
-varying float vLintang;`;
+varying float vTinggi;`;
 
 const VERTEX_LETAK = `#include <begin_vertex>
 vTinggi = float(gl_InstanceID) / float(${LAPIS - 1});
 vBulu = uv;
-vLintang = lintang;
 transformed += normal * uPanjang * vTinggi;`;
 
 const FRAGMENT_DEKLARASI = `#include <common>
@@ -39,7 +36,6 @@ uniform float uKering;
 uniform vec3 uWarnaKering;
 varying vec2 vBulu;
 varying float vTinggi;
-varying float vLintang;
 float acakBulu(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }`;
@@ -52,15 +48,6 @@ letakBulu += 0.4 * sin(letakBulu.yx * 1.9) + 0.25 * sin(letakBulu.yx * 4.3 + 1.0
 vec2 selBulu = floor(letakBulu);
 float acakHelai = acakBulu(selBulu);
 float ujungHelai = 0.5 + 0.5 * acakHelai;
-#ifdef BERALUR
-  // Bekas lipatan kawat: satu di tengah helai dan satu mengikuti tiap tepinya.
-  float alur = max(
-    exp(-pow(vLintang / 0.09, 2.0)),
-    0.75 * exp(-pow((abs(vLintang) - 0.58) / 0.08, 2.0))
-  );
-  ujungHelai *= 1.0 - 0.6 * alur;
-  diffuseColor.rgb *= 1.0 - 0.2 * alur;
-#endif
 vec2 geserBulu = vec2(acakBulu(selBulu + 7.0), acakBulu(selBulu + 13.0)) - 0.5;
 float jarakHelai = length(fract(letakBulu) - 0.5 - geserBulu * 0.35);
 float tebalHelai = 0.8 * (1.0 - vTinggi / ujungHelai);
@@ -75,7 +62,6 @@ type Pilihan = {
   warnaKering: string;
   panjang: number;
   kerapatan: number;
-  beralur?: boolean;
 };
 
 export function buatBahanBulu({
@@ -83,7 +69,6 @@ export function buatBahanBulu({
   warnaKering,
   panjang,
   kerapatan,
-  beralur = false,
 }: Pilihan) {
   const bahan = new MeshStandardMaterial({
     color: warna ?? "white",
@@ -91,7 +76,6 @@ export function buatBahanBulu({
     roughness: 1,
     alphaTest: 0.5,
   });
-  if (beralur) bahan.defines = { ...bahan.defines, BERALUR: "" };
   bahan.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uPanjang: { value: panjang },

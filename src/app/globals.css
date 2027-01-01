@@ -103,9 +103,9 @@
   --tinggi: 47svh;
   --atas: 3.5rem;
   --pusat: 52%;
-  --lampu-x: calc(var(--pusat) + 0.228 * var(--tinggi));
-  --lampu-y: calc(var(--atas) + 0.119 * var(--tinggi));
-  --tepi-meja: calc(var(--atas) + 0.774 * var(--tinggi));
+  --lampu-x: calc(var(--pusat) + 0.235 * var(--tinggi));
+  --lampu-y: calc(var(--atas) + 0.149 * var(--tinggi));
+  --tepi-meja: calc(var(--atas) + 0.75 * var(--tinggi));
 
   @variant lg {
     --tinggi: max(42rem, 97svh);

@@ -66,10 +66,10 @@ export function Lampu({ menyala, gerakMinimal }: Props) {
       <hemisphereLight ref={langit} args={["#fff6e0", "#b89b6e"]} />
       <directionalLight
         ref={utama}
-        position={[12, 50, 27]}
+        position={[12, 50, 20]}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-24}
+        shadow-camera-left={-34}
         shadow-camera-right={22}
         shadow-camera-top={26}
         shadow-camera-bottom={-22}

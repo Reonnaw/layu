@@ -45,7 +45,7 @@ export function PanelAtas({
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:absolute lg:inset-x-0 lg:top-0">
         {kepala}
       </div>
-      <div className="mx-auto max-w-7xl px-5 pb-7 sm:px-8 lg:flex lg:min-h-(--tinggi) lg:items-center lg:pt-16 lg:pb-[calc(var(--tinggi)*0.22)]">
+      <div className="mx-auto max-w-7xl px-5 pb-7 sm:px-8 lg:flex lg:min-h-(--tinggi) lg:items-center lg:pt-16 lg:pb-[calc(var(--tinggi)*0.25)]">
         <div className="relative z-10 max-lg:mt-[calc(var(--tinggi)-0.5rem)] lg:max-w-[46%]">
           <KalimatStatus teks={utama} />
           <ul className="mt-3 min-h-[2lh] text-lg leading-snug font-medium lg:mt-6 lg:min-h-[3lh] lg:text-xl">
