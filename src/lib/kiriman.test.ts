@@ -15,6 +15,8 @@ const kirim = (ubahan: object) =>
 
 test("kiriman yang benar diterima", () => {
   expect(kirim({})).toEqual({ bacaan: [contoh] });
+  const lengkap = { ...contoh, pir: false, radar: true };
+  expect(kirim(lengkap)).toEqual({ bacaan: [lengkap] });
 });
 
 test.each([
@@ -22,6 +24,8 @@ test.each([
   ["waktu", { waktu: SEKARANG + 301 }],
   ["waktu", { waktu: "1799420400" }],
   ["lampu", { lampu: 1 }],
+  ["pir", { pir: 1 }],
+  ["radar", { radar: "ada" }],
   ["cahaya", { cahaya: 40_000 }],
   ["detik_kosong", { detik_kosong: -1 }],
   ["sudut", { sudut: 101 }],

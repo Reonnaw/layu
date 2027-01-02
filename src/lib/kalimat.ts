@@ -1,8 +1,12 @@
 import { KOSONG_SETELAH } from "./aturan";
 import type { Status } from "./jenis";
+import type { Bacaan } from "./kiriman";
 import { tulisJam } from "./waktu";
 
 const TERPUTUS_SETELAH = 3 * 60;
+
+export const terputus = (bacaan: Bacaan, sekarang: number) =>
+  sekarang - bacaan.waktu > TERPUTUS_SETELAH;
 
 export function kalimatKamar(lampu: boolean, detikKosong: number) {
   if (!lampu) return "Lampu mati.";
@@ -27,7 +31,7 @@ export function kalimatAlat({ bacaan, periode, sekarang }: Status) {
     };
   }
   const jam = tulisJam(bacaan.waktu);
-  if (sekarang - bacaan.waktu > TERPUTUS_SETELAH) {
+  if (terputus(bacaan, sekarang)) {
     return {
       utama: `Alat tidak terhubung sejak ${jam} WIB.`,
       rincian: ["Cek WiFi dan charger alat.", kalimatSudut(bacaan.sudut)],

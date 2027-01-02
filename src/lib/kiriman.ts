@@ -4,6 +4,9 @@ export type Bacaan = {
   cahaya: number;
   detik_kosong: number;
   sudut: number;
+  // Hanya ada di tampilan langsung. Keduanya tidak disimpan di Supabase.
+  pir?: boolean;
+  radar?: boolean;
 };
 
 const MAKS_BACAAN = 200;
@@ -31,6 +34,11 @@ function cariMasalah(isi: unknown, sekarang: number) {
     return "waktu lebih dari 5 menit di masa depan";
   }
   if (typeof lampu !== "boolean") return "lampu harus true atau false";
+  for (const kolom of ["pir", "radar"]) {
+    if (isi[kolom] !== undefined && typeof isi[kolom] !== "boolean") {
+      return `${kolom} harus true atau false`;
+    }
+  }
   for (const [kolom, [min, maks]] of Object.entries(RENTANG)) {
     const nilai = isi[kolom];
     if (

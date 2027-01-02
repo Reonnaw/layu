@@ -92,7 +92,7 @@ struct Bacaan {
   uint32_t detikKosong;
   uint16_t cahaya;
   uint8_t sudut;
-  bool lampu;
+  bool lampu, pir, radar;
 };
 
 QueueHandle_t antrean;
@@ -160,9 +160,10 @@ String susunIsi(const Bacaan* daftar, int jumlah) {
     const Bacaan& b = daftar[i];
     char satu[128];
     snprintf(
-      satu, sizeof satu, "%s{\"waktu\":%lu,\"lampu\":%s,\"cahaya\":%u,\"detik_kosong\":%lu,\"sudut\":%u}",
+      satu, sizeof satu,
+      "%s{\"waktu\":%lu,\"lampu\":%s,\"cahaya\":%u,\"detik_kosong\":%lu,\"sudut\":%u,\"pir\":%s,\"radar\":%s}",
       i ? "," : "", (unsigned long)b.waktu, b.lampu ? "true" : "false", b.cahaya,
-      (unsigned long)b.detikKosong, b.sudut
+      (unsigned long)b.detikKosong, b.sudut, b.pir ? "true" : "false", b.radar ? "true" : "false"
     );
     isi += satu;
   }
@@ -342,7 +343,8 @@ void loop() {
   }
 
   const Bacaan b = {
-    (uint32_t)time(nullptr), (uint32_t)detikKosong, (uint16_t)cahaya, (uint8_t)lroundf(sudutServo), lampu
+    (uint32_t)time(nullptr), (uint32_t)detikKosong, (uint16_t)cahaya, (uint8_t)lroundf(sudutServo), lampu,
+    pir, radar
   };
   // Selain berkala, perubahan langsung dicatat supaya menitnya tepat.
   const bool berubah = b.lampu != dicatat.lampu || abs(b.sudut - dicatat.sudut) >= 10

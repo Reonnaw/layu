@@ -33,6 +33,8 @@ langsung dari sana. Supabase dan variabel lingkungan tidak diperlukan. Buka web 
 http://localhost:3000/#alat=KODE_ALAT
 ```
 
+Halaman ini juga menampilkan bacaan sensor cahaya, PIR, dan radar satu per satu.
+
 Broker hanya menyimpan keadaan terakhir. Riwayat tetap dikirim ke `/api/data`. Broker ini
 terbuka untuk umum, jadi bagikan kodenya hanya kepada orang yang boleh tahu kapan kamar kosong,
 dan jangan memakai tampilan ini sebagai data penelitian.
@@ -108,6 +110,7 @@ SESI SELESAI
 - `waktu` dalam detik Unix, paling lama 5 menit di depan jam server.
 - `detik_kosong` adalah lama sejak orang terakhir terdeteksi oleh PIR atau radar.
 - `sudut` dari 0 (tegak) sampai 100 (layu).
+- `pir` dan `radar` boleh ikut dikirim sebagai `true` atau `false`, tetapi tidak disimpan.
 - Satu kiriman memuat 1 sampai 200 bacaan. Bacaan dengan `waktu` yang sama ditimpa, jadi
   data yang tertahan aman dikirim ulang.
 
